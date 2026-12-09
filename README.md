@@ -2,9 +2,13 @@
 
 > Eleven agent stages from a paragraph to a cut film: locked bibles, generated keyframes, Wan clips, an FFmpeg master. MIT licensed.
 
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![python](https://img.shields.io/badge/python-3.10%2B-blue)](requirements.txt) [![ffmpeg](https://img.shields.io/badge/cut-ffmpeg-blue)](output/)
 
 The failure that matters in generated video is never the first frame. It is the fourth shot, where the face has changed, the room has changed and the light has drifted. Each agent here locks one decision early and passes it forward verbatim — a style lock, a character bible, a set bible, a camera plan per scene, a prompt that quotes the first three. Wan 2.1 renders the clips on a free Kaggle T4. The cut is local FFmpeg.
+
+## Contents
+
+- [Agents](#the-agents) · [End-to-end](#one-shot-end-to-end) · [On disk](#what-lands-on-disk) · [Cost](#cost) · [Quick start](#quick-start) · [Limits](#known-limits) — 60-second version: **`pip install -r requirements.txt`, `agy init`, `agy run`, `agy status`. Every stage resumes; artefacts land under `projects/<name>/`.**
 
 <table>
   <tr>
