@@ -4,8 +4,6 @@
 
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-AI-Video-Pipeline runs eleven agents over one paragraph: locked bibles, generated keyframes, Wan clips, an FFmpeg master.
-
 The failure that matters in generated video is never the first frame. It is the fourth shot, where the face has changed, the room has changed and the light has drifted. Each agent here locks one decision early and passes it forward verbatim — a style lock, a character bible, a set bible, a camera plan per scene, a prompt that quotes the first three. Wan 2.1 renders the clips on a free Kaggle T4. The cut is local FFmpeg.
 
 <table>
