@@ -178,8 +178,12 @@ def interactive_create(
     console.print(f"\n[green]✅ Project initialized at: {state.project_dir}[/green]\n")
 
     # Launch Pipeline
-    pipeline = Pipeline(state.project_file)
-    pipeline.run()
+    try:
+        pipeline = Pipeline(state.project_file)
+        pipeline.run()
+    except (RuntimeError, ValueError) as e:
+        console.print(f"\n[red]❌ Pipeline stopped: {e}[/red]")
+        raise typer.Exit(1)
 
     console.print(Panel.fit(
         f"[bold green]🎉 Film Production Complete![/bold green]\n"
@@ -212,7 +216,11 @@ def run(
         skip_audio=skip_audio,
         skip_editor=skip_editor,
     )
-    pipeline.run()
+    try:
+        pipeline.run()
+    except (RuntimeError, ValueError) as e:
+        console.print(f"\n[red]❌ Pipeline stopped: {e}[/red]")
+        raise typer.Exit(1)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -233,7 +241,11 @@ def stage(
         raise typer.Exit(1)
 
     pipeline = Pipeline(project_path)
-    pipeline.run_stage(name)
+    try:
+        pipeline.run_stage(name)
+    except (RuntimeError, ValueError) as e:
+        console.print(f"\n[red]❌ Stage '{name}' stopped: {e}[/red]")
+        raise typer.Exit(1)
 
 
 # ─────────────────────────────────────────────────────────────

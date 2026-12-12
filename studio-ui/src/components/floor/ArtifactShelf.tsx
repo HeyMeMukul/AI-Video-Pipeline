@@ -61,11 +61,14 @@ export const ArtifactShelf: React.FC = () => {
           color: '#2ac3de', view: 'prompt',
         });
       } else if (kind === 'clip') {
-        cards.push({
-          id: evt.id, kind, icon: <Clapperboard className="w-3.5 h-3.5" />,
-          label: 'Fresh Clips', sub: `${(evt.payload?.clips as unknown[] | undefined)?.length ?? project.scenes.length} clips rendered`,
-          color: '#ff9e64', view: 'render',
-        });
+        const clipCount = Array.isArray(evt.payload?.clips) ? evt.payload.clips.length : 0;
+        if (clipCount > 0) {
+          cards.push({
+            id: evt.id, kind, icon: <Clapperboard className="w-3.5 h-3.5" />,
+            label: 'Fresh Clips', sub: `${clipCount} clip${clipCount === 1 ? '' : 's'} rendered`,
+            color: '#ff9e64', view: 'render',
+          });
+        }
       } else if (kind === 'qc_report') {
         cards.push({
           id: evt.id, kind, icon: <ShieldCheck className="w-3.5 h-3.5" />,

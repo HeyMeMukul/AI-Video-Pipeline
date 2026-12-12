@@ -27,6 +27,7 @@ class VideoGeneratorAgent:
         client = VideoClient()
         generated = 0
         skipped = 0
+        last_error: Optional[Exception] = None
 
         # Compile master negative prompt
         master_negatives = []
@@ -70,15 +71,31 @@ class VideoGeneratorAgent:
                 generated += 1
                 ok(f"   ✅ Scene {scene.scene_id:02d} clip rendered -> {Path(result_path).name}")
             except Exception as e:
+                last_error = e
                 warn(f"Scene {scene.scene_id:02d} generation failed: {e}")
+                state.save()
+                err_lower = str(e).lower()
+                if any(tok in err_lower for tok in (
+                    "no working paid video provider",
+                    "quota is 0",
+                    "credit balance is $0.00",
+                    "account balance not enough",
+                    "not found. add it to .env",
+                )):
+                    break
 
             state.save()
 
-        state.agents.video_generation = generated > 0
+        state.agents.video_generation = (generated + skipped) > 0
         state.save()
 
-        if generated == 0:
+        if (generated + skipped) == 0:
             warn("Video generation produced no clips — flag left False so the stage can be retried.")
+            raise RuntimeError(
+                str(last_error) if last_error else
+                "Video generation produced no clips — configure a paid provider key in .env "
+                "(GOOGLE_API_KEY, KLING_API_KEY_1, KREA_API_KEY, FAL_KEY, or REPLICATE_API_TOKEN)."
+            )
         else:
             ok(f"Video generation stage complete. Generated: {generated}, Skipped: {skipped}.")
         return state

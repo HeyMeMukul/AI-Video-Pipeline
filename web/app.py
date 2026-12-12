@@ -287,12 +287,33 @@ async def run_stage(name: str, req: Dict[str, str]):
             })
 
         try:
-            loop.run_until_complete(broadcast_msg(stage, "started", f"Character agent [{stage}] has entered the stage and is reviewing production parameters…"))
+            loop.run_until_complete(broadcast_msg(
+                stage,
+                "started",
+                f"Character agent [{stage}] has entered the stage and is reviewing production parameters…",
+                {"status": "working"},
+            ))
             pipeline = Pipeline(pj_path)
-            pipeline.run_stage(stage)
-            loop.run_until_complete(broadcast_msg(stage, "completed", f"Character agent [{stage}] finished their work and locked production deliverables!"))
+            state = pipeline.run_stage(stage)
+            done_data: Dict[str, Any] = {"status": "done"}
+            if stage.lower() in ("video", "video_generation"):
+                done_data["kind"] = "clip"
+                done_data["clips"] = [s.clip_path for s in state.scenes if s.clip_path]
+                done_data["scene_clips"] = {str(s.scene_id): s.clip_path for s in state.scenes if s.clip_path}
+                loop.run_until_complete(broadcast_msg(
+                    stage,
+                    "artifact.created",
+                    f"Rendered {len(done_data['clips'])}/{len(state.scenes)} clips.",
+                    done_data,
+                ))
+            loop.run_until_complete(broadcast_msg(stage, "completed", f"Character agent [{stage}] finished their work and locked production deliverables!", done_data))
         except Exception as e:
-            loop.run_until_complete(broadcast_msg(stage, "error", f"Agent [{stage}] encountered an issue: {e}"))
+            loop.run_until_complete(broadcast_msg(
+                stage,
+                "error",
+                f"Agent [{stage}] encountered an issue: {e}",
+                {"status": "failed", "error": str(e)},
+            ))
         finally:
             loop.close()
 
@@ -341,6 +362,9 @@ async def run_all(name: str):
         ]
 
         pipeline_failed = False
+        last_failed_agent: Optional[str] = None
+        failure_summary: str = ""
+        state = None
         try:
             pipeline = Pipeline(pj_path)
             for idx, (stage_id, ui_agent, agent_title, next_agent, handoff_note) in enumerate(stages):
@@ -354,27 +378,27 @@ async def run_all(name: str):
 
                 try:
                     state = pipeline.run_stage(stage_id)
-                    
+
                     # 2. Extract artifact payload to stream live into UI
                     artifact_payload: Dict[str, Any] = {"status": "done", "ui_agent": ui_agent}
                     thought_text = ""
-                    if ui_agent == "director" and state.director_vision:
+                    if ui_agent == "director" and state.director_notes:
                         artifact_payload["kind"] = "style_lock"
-                        artifact_payload["style_lock"] = state.director_vision.style_lock
-                        artifact_payload["avoid"] = state.director_vision.avoid_constraints
-                        thought_text = f"Master vision locked: {state.director_vision.visual_style[:120]}…"
+                        artifact_payload["style_lock"] = state.director_notes.style_lock
+                        artifact_payload["avoid"] = state.director_notes.avoid
+                        thought_text = f"Master vision locked: {state.director_notes.visual_style[:120]}…"
                     elif ui_agent == "screenplay" and state.scenes:
                         artifact_payload["kind"] = "scene_list"
                         artifact_payload["scenes"] = [s.model_dump() for s in state.scenes]
                         thought_text = f"Conformed {len(state.scenes)} scenes using SVALE formula with embedded dialogue."
                     elif ui_agent == "character" and state.characters:
                         artifact_payload["kind"] = "character_bible"
-                        artifact_payload["characters"] = [c.model_dump() for c in state.characters]
+                        artifact_payload["characters"] = [c.model_dump() for c in state.characters.values()]
                         thought_text = f"Locked {len(state.characters)} character profiles with biometric consistency tokens."
-                    elif ui_agent == "world" and state.environments:
+                    elif ui_agent == "world" and state.locations:
                         artifact_payload["kind"] = "environment_bible"
-                        artifact_payload["environments"] = [e.model_dump() for e in state.environments]
-                        thought_text = f"Conformed {len(state.environments)} physical sets with dual Kelvin registers."
+                        artifact_payload["environments"] = [loc.model_dump() for loc in state.locations.values()]
+                        thought_text = f"Conformed {len(state.locations)} physical sets with dual Kelvin registers."
                     elif ui_agent == "cinematographer":
                         artifact_payload["kind"] = "camera_plan"
                         thought_text = "Computed 6DoF camera vectors and motion stability thresholds."
@@ -385,6 +409,7 @@ async def run_all(name: str):
                     elif ui_agent == "gpu":
                         artifact_payload["kind"] = "clip"
                         artifact_payload["clips"] = [s.clip_path for s in state.scenes if s.clip_path]
+                        artifact_payload["scene_clips"] = {str(s.scene_id): s.clip_path for s in state.scenes if s.clip_path}
                         ok_count = len(artifact_payload["clips"])
                         thought_text = (
                             f"Generated {ok_count}/{len(state.scenes)} video clips."
@@ -437,10 +462,12 @@ async def run_all(name: str):
 
                 except Exception as stage_err:
                     pipeline_failed = True
+                    last_failed_agent = ui_agent
+                    failure_summary = str(stage_err)
                     loop.run_until_complete(broadcast_msg(
                         ui_agent,
                         "error",
-                        f"Notice in stage {stage_id}: {stage_err}",
+                        f"Stage [{stage_id}] stopped: {stage_err}",
                         {"status": "failed", "ui_agent": ui_agent, "error": str(stage_err)}
                     ))
                     if stage_id in ("video", "video_generation"):
@@ -450,7 +477,14 @@ async def run_all(name: str):
             if not pipeline_failed and has_final_reel:
                 loop.run_until_complete(broadcast_msg("editor", "stage.completed", "🎉 Studio production run complete! Master Reel ready in Screening Room.", {"status": "success"}))
             else:
-                loop.run_until_complete(broadcast_msg("editor", "stage.failed", "⚠️ Video generation did not produce clips. Check your video provider key and quota (.env → VIDEO GENERATION).", {"status": "failed"}))
+                fail_agent = last_failed_agent or "gpu"
+                fail_msg = failure_summary or "⚠️ Video generation did not produce clips. Check your video provider key and quota (.env → VIDEO GENERATION)."
+                loop.run_until_complete(broadcast_msg(
+                    fail_agent,
+                    "stage.failed",
+                    fail_msg,
+                    {"status": "failed", "ui_agent": fail_agent, "error": fail_msg},
+                ))
         except Exception as e:
             loop.run_until_complete(broadcast_msg("director", "fatal_error", f"Fatal studio pipeline error: {e}", {"error": str(e)}))
         finally:

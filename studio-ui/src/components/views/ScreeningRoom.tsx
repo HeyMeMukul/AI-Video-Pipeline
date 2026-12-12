@@ -79,7 +79,8 @@ export const ScreeningRoom: React.FC = () => {
   };
 
   const activeScene = project.scenes.find((s) => s.sceneId === selectedSceneId) || project.scenes[0];
-  const reelUrl = project.finalReelUrl || `/api/media/${project.projectName}/output/final_reel.mp4`;
+  const reelUrl = project.finalReelUrl || '';
+  const hasReel = Boolean(reelUrl);
 
   const formatTime = (s: number) => {
     const m = Math.floor(s / 60);
@@ -114,20 +115,30 @@ export const ScreeningRoom: React.FC = () => {
           title="Master Reel"
         />
         <div className="flex items-center gap-2 shrink-0">
-          <a
-            href={reelUrl}
-            download={`${project.projectName}_master.mp4`}
-            className="btn-gold px-3 py-1.5 text-[14px]"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Download MP4
-          </a>
-          <a href={`/api/media/${project.projectName}/output/${project.projectName}.timeline`} download className="btn-ghost px-3 py-1.5 text-[14px]">
-            <FileCode className="w-3.5 h-3.5 text-cinema-world" /> .timeline
-          </a>
-          <a href={`/api/media/${project.projectName}/output/timeline.json`} download className="btn-ghost px-3 py-1.5 text-[14px]">
-            <FileCode className="w-3.5 h-3.5 text-cinema-gold" /> JSON
-          </a>
+          {hasReel ? (
+            <a
+              href={reelUrl}
+              download={`${project.projectName}_master.mp4`}
+              className="btn-gold px-3 py-1.5 text-[14px]"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download MP4
+            </a>
+          ) : (
+            <span className="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-[13px] text-cinema-faint">
+              Master reel not conformed yet
+            </span>
+          )}
+          {hasReel && (
+            <>
+              <a href={`/api/media/${project.projectName}/output/${project.projectName}.timeline`} download className="btn-ghost px-3 py-1.5 text-[14px]">
+                <FileCode className="w-3.5 h-3.5 text-cinema-world" /> .timeline
+              </a>
+              <a href={`/api/media/${project.projectName}/output/timeline.json`} download className="btn-ghost px-3 py-1.5 text-[14px]">
+                <FileCode className="w-3.5 h-3.5 text-cinema-gold" /> JSON
+              </a>
+            </>
+          )}
         </div>
       </div>
 
@@ -141,16 +152,18 @@ export const ScreeningRoom: React.FC = () => {
                 <FilmFrame sceneId={activeScene.sceneId} frameUrl={activeScene.keyframeUrl} />
               </div>
             )}
-            <video
-              ref={videoRef}
-              src={reelUrl}
-              muted={isMuted}
-              className={cn('absolute inset-0 w-full h-full object-contain z-10', !videoReady && 'opacity-0')}
-              onTimeUpdate={() => { if (videoRef.current) setCurrentTime(videoRef.current.currentTime); }}
-              onLoadedData={() => { setVideoReady(true); }}
-              onEnded={() => setIsPlaying(false)}
-              playsInline
-            />
+            {hasReel && (
+              <video
+                ref={videoRef}
+                src={reelUrl}
+                muted={isMuted}
+                className={cn('absolute inset-0 w-full h-full object-contain z-10', !videoReady && 'opacity-0')}
+                onTimeUpdate={() => { if (videoRef.current) setCurrentTime(videoRef.current.currentTime); }}
+                onLoadedData={() => { setVideoReady(true); }}
+                onEnded={() => setIsPlaying(false)}
+                playsInline
+              />
+            )}
 
             <div className="absolute top-3 left-3 px-2 py-0.5 rounded bg-black/70 border border-white/10 timecode text-[11px] text-cinema-gold z-20">
               {project.projectName} · 1080p

@@ -59,6 +59,8 @@ export const ProductionTable: React.FC = () => {
   // Progress reflects departments finished, not feed length (a fresh
   // load carries one event but zero completed work).
   const doneCount = ORDERED_AGENTS.filter((id) => agentStatuses[id] === 'done').length;
+  const failedAgentId = ORDERED_AGENTS.find((id) => agentStatuses[id] === 'failed') || null;
+  const hasFailed = Boolean(failedAgentId);
   const progress = Math.round((doneCount / Math.max(1, total)) * 100);
 
   const activeAgentId = ORDERED_AGENTS.find(
@@ -177,15 +179,19 @@ export const ProductionTable: React.FC = () => {
   // Core artifact reflects the live production, not fixed demo copy
   const totalRuntime = project.scenes.reduce((sum, s) => sum + (s.durationSeconds || 0), 0);
   const getCoreArtifact = () => {
-    if (currentStep < 3) return { name: 'Directorial Vision', metric: `${progress}% locked` };
-    if (currentStep < 6) return { name: 'Scene Architecture', metric: `${project.scenes.length} SVALE beats` };
-    if (currentStep < 10) return { name: 'Character Anchors', metric: `${project.characters.length} heroes locked` };
-    if (currentStep < 14) return { name: 'World Geometries', metric: `${project.environments.length} stage sets` };
-    if (currentStep < 18) return { name: 'Camera 6DoF', metric: 'Optics vectors' };
-    if (currentStep < 22) return { name: 'DiT Prompts', metric: 'Layered synthesis' };
-    if (currentStep < 28) return { name: 'GPU Cluster', metric: 'Render farm' };
-    if (currentStep < 36) return { name: 'Compliance QC', metric: 'Rubric audit' };
-    return { name: 'Master Reel', metric: totalRuntime > 0 ? `${totalRuntime}s conformed` : 'Conform ready' };
+    if (failedAgentId === 'gpu') return { name: 'Video Blocked', metric: `${doneCount}/${total} · check key/quota` };
+    if (failedAgentId) return { name: 'Stage Stopped', metric: `${doneCount}/${total} stages done` };
+    if (agentStatuses.editor === 'done' && project.finalReelUrl) {
+      return { name: 'Master Reel', metric: totalRuntime > 0 ? `${totalRuntime}s conformed` : 'Conform ready' };
+    }
+    if (agentStatuses.auditor === 'done') return { name: 'Compliance QC', metric: 'Rubric audit' };
+    if (agentStatuses.gpu === 'done' || agentStatuses.gpu === 'working') return { name: 'Render API', metric: `${project.scenes.filter((s) => s.clipUrl).length}/${project.scenes.length} clips` };
+    if (agentStatuses.prompt_alchemist === 'done' || agentStatuses.prompt_alchemist === 'working') return { name: 'DiT Prompts', metric: `${project.scenes.length} prompts` };
+    if (agentStatuses.cinematographer === 'done' || agentStatuses.cinematographer === 'working') return { name: 'Camera 6DoF', metric: 'Optics vectors' };
+    if (agentStatuses.world === 'done' || agentStatuses.world === 'working') return { name: 'World Geometries', metric: `${project.environments.length} stage sets` };
+    if (agentStatuses.character === 'done' || agentStatuses.character === 'working') return { name: 'Character Anchors', metric: `${project.characters.length} heroes locked` };
+    if (agentStatuses.screenplay === 'done' || agentStatuses.screenplay === 'working') return { name: 'Scene Architecture', metric: `${project.scenes.length} SVALE beats` };
+    return { name: 'Directorial Vision', metric: `${progress}% locked` };
   };
   const coreArtifact = getCoreArtifact();
 
@@ -276,7 +282,7 @@ export const ProductionTable: React.FC = () => {
               cy={py}
               r={1.5}
               fill="#e5c07b"
-              opacity={0.2}
+              initial={{ cy: py, opacity: 0.2 }}
               animate={{ cy: [py, py - 6, py], opacity: [0.1, 0.35, 0.1] }}
               transition={{ duration: 3.5 + i * 0.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.35 }}
             />
@@ -334,6 +340,7 @@ export const ProductionTable: React.FC = () => {
           cy={cy}
           r={orbRadius * 1.45}
           fill="url(#orbGlowGrad)"
+          initial={{ r: orbRadius * 1.4, opacity: 0.65 }}
           animate={{ r: [orbRadius * 1.4, orbRadius * 1.5, orbRadius * 1.4], opacity: [0.65, 0.95, 0.65] }}
           transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
         />
@@ -357,12 +364,12 @@ export const ProductionTable: React.FC = () => {
           cy={cy}
           r={orbRadius + 5}
           fill="none"
-          stroke="#e5c07b"
+          stroke={hasFailed ? '#f7768e' : '#e5c07b'}
           strokeWidth={3}
           strokeDasharray={`${(progress / 100) * (2 * Math.PI * (orbRadius + 5))} ${2 * Math.PI * (orbRadius + 5)}`}
           strokeLinecap="round"
           transform={`rotate(-90 ${cx} ${cy})`}
-          opacity={0.7}
+          opacity={0.75}
         />
 
         {/* Seat avatar rings */}
@@ -397,6 +404,7 @@ export const ProductionTable: React.FC = () => {
                   cy={y}
                   r={AVATAR_R + 9}
                   fill={`${persona.color}20`}
+                  initial={{ r: AVATAR_R + 6, opacity: 0.4 }}
                   animate={{ r: [AVATAR_R + 6, AVATAR_R + 12, AVATAR_R + 6], opacity: [0.4, 0.8, 0.4] }}
                   transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
                 />
@@ -475,10 +483,14 @@ export const ProductionTable: React.FC = () => {
           }}
         >
           <div
-            className="bg-cinema-surface border border-cinema-gold/30 rounded-xl px-[18px] py-2 text-center whitespace-nowrap shadow-lift"
+            className={`bg-cinema-surface border rounded-xl px-[18px] py-2 text-center whitespace-nowrap shadow-lift ${
+              hasFailed ? 'border-cinema-error/50' : 'border-cinema-gold/30'
+            }`}
           >
             <div
-              className="font-playfair text-[14px] font-semibold text-cinema-gold"
+              className={`font-playfair text-[14px] font-semibold ${
+                hasFailed ? 'text-cinema-error' : 'text-cinema-gold'
+              }`}
               style={{ textShadow: '0 1px 8px rgba(0,0,0,0.8)', lineHeight: 1.2 }}
             >
               {coreArtifact.name}

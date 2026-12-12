@@ -11,7 +11,7 @@ import {
 
 import { SectionHeader } from '../ui/primitives';
 
-const SceneFilmFrame: React.FC<{ sceneId: number; frameUrl?: string }> = ({ sceneId, frameUrl }) => {
+const SceneFilmFrame: React.FC<{ sceneId: number; frameUrl?: string; clipUrl?: string }> = ({ sceneId, frameUrl, clipUrl }) => {
   const palettes = [
     ['#0D1B2A','#1B4332'],
     ['#1A1A2E','#16213E'],
@@ -19,6 +19,21 @@ const SceneFilmFrame: React.FC<{ sceneId: number; frameUrl?: string }> = ({ scen
     ['#2C1810','#4A2C2A'],
   ];
   const pal = palettes[(sceneId - 1) % palettes.length];
+  if (clipUrl) {
+    return (
+      <span className="block overflow-hidden rounded-lg border border-white/[0.08] bg-black">
+        <video
+          src={clipUrl}
+          className="w-full block aspect-video bg-black"
+          controls
+          muted
+          loop
+          playsInline
+          preload="metadata"
+        />
+      </span>
+    );
+  }
   if (frameUrl) {
     return (
       <span className="block overflow-hidden rounded-lg border border-white/[0.08]">
@@ -166,7 +181,7 @@ export const SceneBoardView: React.FC = () => {
                   {/* Tab Contents */}
                   {currentTab === 'overview' && (
                     <div className="space-y-2">
-                      <SceneFilmFrame sceneId={scene.sceneId} frameUrl={scene.keyframeUrl} />
+                      <SceneFilmFrame sceneId={scene.sceneId} frameUrl={scene.keyframeUrl} clipUrl={scene.clipUrl} />
                       <p className="text-[14px] text-cinema-mist leading-relaxed">
                         "{scene.storyBeat}"
                       </p>
@@ -219,32 +234,46 @@ export const SceneBoardView: React.FC = () => {
                     </div>
                   )}
 
-                  {currentTab === 'qc' && (
-                    <div className="space-y-2 text-xs font-mono">
-                      <div className="grid grid-cols-2 gap-2 text-[11px]">
-                        <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
-                          <span className="text-cinema-faint">Anatomical:</span>
-                          <span className="text-emerald-400 font-bold">{scene.qc?.anatomicalStability || 95}%</span>
+                  {currentTab === 'qc' && (() => {
+                    const hasScore = (scene.qc?.overallScore ?? 0) > 0 || (scene.qc?.issues?.length ?? 0) > 0 || scene.qc?.passed;
+                    const scoreColor = scene.qc?.passed
+                      ? 'text-emerald-400'
+                      : hasScore
+                      ? 'text-cinema-error'
+                      : 'text-cinema-faint';
+                    return (
+                      <div className="space-y-2 text-xs font-mono">
+                        <div className="grid grid-cols-2 gap-2 text-[11px]">
+                          <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
+                            <span className="text-cinema-faint">Anatomical:</span>
+                            <span className={`${scoreColor} font-bold`}>{scene.qc?.anatomicalStability ?? 0}%</span>
+                          </div>
+                          <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
+                            <span className="text-cinema-faint">Camera 6DoF:</span>
+                            <span className={`${scoreColor} font-bold`}>{scene.qc?.cameraStability ?? 0}%</span>
+                          </div>
+                          <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
+                            <span className="text-cinema-faint">Optical Clarity:</span>
+                            <span className={`${scoreColor} font-bold`}>{scene.qc?.opticalClarity ?? 0}%</span>
+                          </div>
+                          <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
+                            <span className="text-cinema-faint">Conformity:</span>
+                            <span className={`${scoreColor} font-bold`}>{scene.qc?.promptConformity ?? 0}%</span>
+                          </div>
                         </div>
-                        <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
-                          <span className="text-cinema-faint">Camera 6DoF:</span>
-                          <span className="text-emerald-400 font-bold">{scene.qc?.cameraStability || 94}%</span>
-                        </div>
-                        <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
-                          <span className="text-cinema-faint">Optical Clarity:</span>
-                          <span className="text-emerald-400 font-bold">{scene.qc?.opticalClarity || 92}%</span>
-                        </div>
-                        <div className="p-2 rounded bg-black/40 border border-white/5 flex justify-between">
-                          <span className="text-cinema-faint">Conformity:</span>
-                          <span className="text-emerald-400 font-bold">{scene.qc?.promptConformity || 94}%</span>
+                        <div className={`p-2 rounded border text-[11px] flex items-center justify-between ${
+                          scene.qc?.passed
+                            ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
+                            : hasScore
+                            ? 'bg-red-950/30 border-red-500/30 text-cinema-error'
+                            : 'bg-black/40 border-white/10 text-cinema-faint'
+                        }`}>
+                          <span>{scene.qc?.passed ? 'Overall Auditor Pass:' : hasScore ? 'Auditor Rejected:' : 'Awaiting render & audit:'}</span>
+                          <span className="font-bold">{scene.qc?.overallScore ?? 0} / 100</span>
                         </div>
                       </div>
-                      <div className="p-2 rounded bg-emerald-950/30 border border-emerald-500/30 text-emerald-300 text-[11px] flex items-center justify-between">
-                        <span>Overall Auditor Pass:</span>
-                        <span className="font-bold">{scene.qc?.overallScore || 94} / 100</span>
-                      </div>
-                    </div>
-                  )}
+                    );
+                  })()}
                 </div>
 
                 {/* Card Footer: Clip Chain / Characters */}

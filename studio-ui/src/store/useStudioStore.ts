@@ -190,12 +190,20 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   startProduction: (idea, styles, ratio, tone = 'dramatic, emotional, cinematic', avoid = []) => {
     const safeName = (idea.slice(0, 24).toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'film_project');
     const newProject: ProjectModel = {
-      ...get().project,
+      ...EMPTY_PROJECT,
+      projectId: safeName,
       projectName: safeName,
-      story: idea || get().project.story,
-      styleDna: styles.length ? styles : get().project.styleDna,
-      aspectRatio: ratio || get().project.aspectRatio,
+      story: idea,
+      styleDna: styles,
+      aspectRatio: ratio,
+      platform: ratio === '9:16' ? 'instagram_reel' : 'cinematic',
       tone,
+      directorVision: {
+        ...EMPTY_PROJECT.directorVision,
+        visualStyle: styles.join(', '),
+        styleLock: styles.join(', '),
+        avoidConstraints: avoid,
+      },
     };
 
     const kickoffEvent: StudioEvent = {
@@ -225,19 +233,43 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: safeName,
-        story: idea || get().project.story,
+        story: idea,
         style: styles.join(', '),
         tone,
         avoid,
         platform: ratio === '9:16' ? 'instagram_reel' : 'cinematic',
       }),
     })
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((created) => {
+        const canonicalName = String(created?.project_name || safeName);
+        if (canonicalName !== safeName) {
+          set((s) => ({
+            activeProjectName: canonicalName,
+            project: { ...s.project, projectName: canonicalName, projectId: canonicalName },
+          }));
+        }
+        return fetch(`/api/projects/${encodeURIComponent(canonicalName)}/run_all`, { method: 'POST' });
+      })
       .then(() => {
-        fetch(`/api/projects/${safeName}/run_all`, { method: 'POST' });
         get().fetchProjects();
       })
-      .catch((err) => console.warn('[CineStorm Live] Execution note:', err));
+      .catch((err) => {
+        console.warn('[CineStorm Live] Execution note:', err);
+        get().addEvent({
+          id: `err-${Date.now()}`,
+          ts: Date.now() / 1000,
+          project_id: safeName,
+          type: 'stage.failed',
+          agent: 'director',
+          payload: { status: 'failed', error: String(err) },
+          message: `Failed to start pipeline: ${err}`,
+          severity: 'error',
+        });
+      });
   },
 
   resetProduction: () => {
@@ -344,12 +376,29 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   runStage: async (stage: string) => {
     const name = get().activeProjectName || get().project.projectName;
     if (!name) return;
+    const stageToAgent: Record<string, AgentId> = {
+      director: 'director',
+      story: 'screenplay',
+      story_breakdown: 'screenplay',
+      character: 'character',
+      character_bible: 'character',
+      environment: 'world',
+      environment_bible: 'world',
+      cinematography: 'cinematographer',
+      prompts: 'prompt_alchemist',
+      prompt_builder: 'prompt_alchemist',
+      video: 'gpu',
+      video_generation: 'gpu',
+      qc: 'auditor',
+      editor: 'editor',
+    };
+    const agent = stageToAgent[stage.toLowerCase()] || 'director';
     const evt: StudioEvent = {
       id: `dispatch-${Date.now()}`,
       ts: Date.now() / 1000,
       project_id: name,
       type: 'agent.status',
-      agent: 'director',
+      agent,
       payload: { status: 'working' },
       message: `Dispatched stage "${stage}" on "${name}" — watch the floor for live telemetry.`,
       severity: 'info',
@@ -391,6 +440,79 @@ function mediaUrl(projectName: string, folder: string, absPath: string): string 
   return `/api/media/${projectName}/${folder}/${base}`;
 }
 
+export function mapBackendScene(s: any, projectName: string, index = 0): SceneModel {
+  const score = typeof s?.qc_score === 'number' ? s.qc_score : 0;
+  const passed = s?.qc_passed === true;
+  const cam = s?.camera ?? {};
+  const vec = cam?.camera_vector ?? {};
+  const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  return {
+    sceneId: typeof s?.scene_id === 'number' ? s.scene_id : index + 1,
+    durationSeconds: typeof s?.duration_seconds === 'number' ? s.duration_seconds : 6,
+    svale: {
+      subject: Array.isArray(s?.character_ids) && s.character_ids.length ? String(s.character_ids[0]) : 'Ensemble cast',
+      verb: String(cam?.camera_movement ?? 'holds frame'),
+      atmosphere: String(s?.emotion ?? ''),
+      location: String(s?.location_id ?? ''),
+      emotion: String(s?.emotion ?? ''),
+    },
+    storyBeat: String(s?.story_beat ?? ''),
+    dialogue: String(s?.dialogue ?? ''),
+    voiceEmotion: String(s?.voice_emotion ?? ''),
+    audioCues: String(s?.audio_cues ?? ''),
+    locationId: String(s?.location_id ?? ''),
+    characterIds: Array.isArray(s?.character_ids) ? s.character_ids.map(String) : [],
+    camera: {
+      tx: num(vec.x, 0), ty: num(vec.y, 0), tz: num(vec.z, 0),
+      pitch: num(vec.pitch, 0), yaw: num(vec.yaw, 0), roll: num(vec.roll, 0),
+      lens: String(cam?.lens ?? '35mm cinema prime'),
+      movement: String(cam?.camera_movement ?? 'static lock-off'),
+      motionScore: num(s?.motion_score, 0.4),
+    },
+    videoPrompt: String(s?.video_prompt ?? ''),
+    promptLayers: [],
+    keyframeUrl: mediaUrl(projectName, 'references', String(s?.reference_image_path ?? '')),
+    clipUrl: mediaUrl(projectName, 'clips', String(s?.clip_path ?? '')),
+    qc: {
+      anatomicalStability: score, cameraStability: score, opticalClarity: score,
+      promptConformity: score, characterConsistency: score,
+      overallScore: score, passed,
+      issues: Array.isArray(s?.qc_issues) ? s.qc_issues.map(String) : [],
+      flaggedTimestamps: [],
+    },
+    status: passed ? 'qc_pass' : s?.clip_path ? 'rendered' : s?.video_prompt ? 'prompted' : 'planned',
+  };
+}
+
+export function mapBackendCharacter(key: string, c: any): CharacterModel {
+  return {
+    id: String(c?.character_id ?? key),
+    name: String(c?.name ?? key),
+    type: String(c?.type ?? 'Principal'),
+    body: String(c?.body ?? ''),
+    face: String(c?.face ?? ''),
+    clothing: String(c?.clothing_or_accessories ?? c?.clothing ?? ''),
+    visualKeywords: Array.isArray(c?.visual_keywords) ? c.visual_keywords.map(String) : [],
+    negativeConstraints: Array.isArray(c?.negative_constraints) ? c.negative_constraints.map(String) : [],
+    scenes: [],
+    consistencyLock: true,
+  };
+}
+
+export function mapBackendEnvironment(key: string, l: any): EnvironmentModel {
+  return {
+    id: String(l?.location_id ?? key),
+    name: String(l?.name ?? key),
+    spatial: String(l?.prompt_block ?? ''),
+    materials: String(l?.color_palette ?? ''),
+    lighting: String(l?.lighting ?? ''),
+    weather: String(l?.weather ?? l?.time_of_day ?? ''),
+    kelvinWarm: 3200,
+    kelvinCool: 6000,
+    scenes: [],
+  };
+}
+
 /** Map raw backend project.json shape onto the frontend ProjectModel. Guards everywhere. */
 function mapBackendProject(data: any): ProjectModel {
   const name: string = String(data?.project_name ?? 'untitled');
@@ -401,76 +523,17 @@ function mapBackendProject(data: any): ProjectModel {
 
   const notes = parseLenient<Record<string, any>>(data?.director_notes, {});
   const sceneList: any[] = Array.isArray(data?.scenes) ? data.scenes : [];
-  const scenes: SceneModel[] = sceneList.map((s: any, i: number) => {
-    const score = typeof s?.qc_score === 'number' ? s.qc_score : 0;
-    const passed = s?.qc_passed === true;
-    const cam = s?.camera ?? {};
-    const vec = cam?.camera_vector ?? {};
-    const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-    return {
-      sceneId: typeof s?.scene_id === 'number' ? s.scene_id : i + 1,
-      durationSeconds: typeof s?.duration_seconds === 'number' ? s.duration_seconds : 6,
-      svale: {
-        subject: Array.isArray(s?.character_ids) && s.character_ids.length ? String(s.character_ids[0]) : 'Ensemble cast',
-        verb: String(cam?.camera_movement ?? 'holds frame'),
-        atmosphere: String(s?.emotion ?? ''),
-        location: String(s?.location_id ?? ''),
-        emotion: String(s?.emotion ?? ''),
-      },
-      storyBeat: String(s?.story_beat ?? ''),
-      dialogue: String(s?.dialogue ?? ''),
-      voiceEmotion: String(s?.voice_emotion ?? ''),
-      audioCues: String(s?.audio_cues ?? ''),
-      locationId: String(s?.location_id ?? ''),
-      characterIds: Array.isArray(s?.character_ids) ? s.character_ids.map(String) : [],
-      camera: {
-        tx: num(vec.x, 0), ty: num(vec.y, 0), tz: num(vec.z, 0),
-        pitch: num(vec.pitch, 0), yaw: num(vec.yaw, 0), roll: num(vec.roll, 0),
-        lens: String(cam?.lens ?? '35mm cinema prime'),
-        movement: String(cam?.camera_movement ?? 'static lock-off'),
-        motionScore: num(s?.motion_score, 0.4),
-      },
-      videoPrompt: String(s?.video_prompt ?? ''),
-      promptLayers: [],
-      keyframeUrl: mediaUrl(name, 'references', String(s?.reference_image_path ?? '')),
-      clipUrl: mediaUrl(name, 'clips', String(s?.clip_path ?? '')),
-      qc: {
-        anatomicalStability: score, cameraStability: score, opticalClarity: score,
-        promptConformity: score, characterConsistency: score,
-        overallScore: score, passed,
-        issues: Array.isArray(s?.qc_issues) ? s.qc_issues.map(String) : [],
-        flaggedTimestamps: [],
-      },
-      status: passed ? 'qc_pass' : s?.clip_path ? 'rendered' : s?.video_prompt ? 'prompted' : 'planned',
-    } as SceneModel;
-  });
+  const scenes: SceneModel[] = sceneList.map((s: any, i: number) => mapBackendScene(s, name, i));
 
   const charDict = parseLenient<Record<string, any>>(data?.characters, {});
-  const characters: CharacterModel[] = Object.entries(charDict).map(([key, c]: [string, any]) => ({
-    id: String(c?.character_id ?? key),
-    name: String(c?.name ?? key),
-    type: String(c?.type ?? 'Principal'),
-    body: String(c?.body ?? ''),
-    face: String(c?.face ?? ''),
-    clothing: String(c?.clothing_or_accessories ?? c?.clothing ?? ''),
-    visualKeywords: Array.isArray(c?.visual_keywords) ? c.visual_keywords.map(String) : [],
-    negativeConstraints: Array.isArray(c?.negative_constraints) ? c.negative_constraints.map(String) : [],
-    scenes: [] as number[],
-    consistencyLock: true,
-  }));
+  const characters: CharacterModel[] = Object.entries(charDict).map(([key, c]: [string, any]) =>
+    mapBackendCharacter(key, c)
+  );
 
   const locDict = parseLenient<Record<string, any>>(data?.locations, {});
-  const environments: EnvironmentModel[] = Object.entries(locDict).map(([key, l]: [string, any]) => ({
-    id: String(l?.location_id ?? key),
-    name: String(l?.name ?? key),
-    spatial: String(l?.prompt_block ?? ''),
-    materials: String(l?.color_palette ?? ''),
-    lighting: String(l?.lighting ?? ''),
-    weather: String(l?.weather ?? l?.time_of_day ?? ''),
-    kelvinWarm: 3200,
-    kelvinCool: 6000,
-    scenes: [] as number[],
-  }));
+  const environments: EnvironmentModel[] = Object.entries(locDict).map(([key, l]: [string, any]) =>
+    mapBackendEnvironment(key, l)
+  );
 
   const styleText = String(data?.style ?? 'cinematic');
   const finalReel = mediaUrl(name, 'output', String(data?.final_reel_path ?? ''));
@@ -579,6 +642,16 @@ export function useDerivedStudioState(): DerivedStudioState {
   activeEvents.forEach((evt) => {
     if (evt.type === 'agent.status' && evt.payload.status) {
       agentStatuses[evt.agent] = evt.payload.status;
+      if (evt.payload.status === 'failed' && (evt.payload.error || evt.message)) {
+        const msg = String(evt.payload.error || evt.message);
+        agentThoughts[evt.agent] = msg;
+        speechBubbles.push({
+          id: evt.id,
+          agent: evt.agent,
+          text: msg,
+          isDissent: true,
+        });
+      }
     } else if (evt.type === 'agent.thought' && evt.payload.thought) {
       agentThoughts[evt.agent] = evt.payload.thought;
       speechBubbles.push({
@@ -621,6 +694,18 @@ export function useDerivedStudioState(): DerivedStudioState {
     } else if (evt.type === 'stage.completed') {
       finalReelReady = true;
       agentStatuses['editor'] = 'done';
+    } else if (evt.type === 'stage.failed') {
+      finalReelReady = false;
+      agentStatuses[evt.agent] = 'failed';
+      const errMsg = String(evt.payload?.error || evt.message || 'Stage failed');
+      agentThoughts[evt.agent] = errMsg;
+      activeHandoff = null;
+      speechBubbles.push({
+        id: evt.id,
+        agent: evt.agent,
+        text: errMsg,
+        isDissent: true,
+      });
     }
   });
 

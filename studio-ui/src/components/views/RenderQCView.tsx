@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useStudioStore } from '../../store/useStudioStore';
+import { useStudioStore, useDerivedStudioState } from '../../store/useStudioStore';
 import {
   Cpu,
   ShieldCheck,
@@ -8,6 +8,7 @@ import {
   RotateCw,
   Activity,
   Clapperboard,
+  AlertTriangle,
 } from 'lucide-react';
 import { SectionHeader, EmptyState } from '../ui/primitives';
 import { cn } from '../ui/cn';
@@ -96,6 +97,7 @@ export const RenderQCView: React.FC = () => {
   const setSelectedSceneId = useStudioStore((s) => s.setSelectedSceneId);
   const runStage = useStudioStore((s) => s.runStage);
   const systemStatus = useStudioStore((s) => s.systemStatus);
+  const { agentStatuses, agentThoughts } = useDerivedStudioState();
   const [dispatching, setDispatching] = useState(false);
 
   if (project.scenes.length === 0) {
@@ -136,10 +138,22 @@ export const RenderQCView: React.FC = () => {
     }
   };
   const pendingCount = project.scenes.filter((s) => !s.clipUrl).length;
+  const gpuFailed = agentStatuses.gpu === 'failed';
+  const gpuErrorMsg = gpuFailed ? agentThoughts.gpu : '';
 
   return (
     <div className="flex-1 overflow-y-auto bg-cinema-bg p-8">
       <div className="max-w-7xl mx-auto space-y-6 view-enter">
+
+        {gpuFailed && gpuErrorMsg && (
+          <div className="p-4 rounded-xl bg-red-950/35 border border-cinema-error/40 flex items-start gap-3 text-[13.5px]">
+            <AlertTriangle className="w-5 h-5 text-cinema-error shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-semibold text-cinema-paper">Video stage stopped — provider key or quota needed</p>
+              <p className="text-cinema-error/90 leading-relaxed">{gpuErrorMsg}</p>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.06] pb-4">
           <SectionHeader

@@ -118,52 +118,57 @@ class VideoClient:
         out_file.parent.mkdir(parents=True, exist_ok=True)
 
         print(f"[VideoClient] Requesting video ({self.provider}:{self.model}) -> {out_file.name}")
+        provider_dispatch = {
+            "veo": lambda: self._generate_veo(prompt, out_file, duration, aspect, negative_prompt, reference_image_path),
+            "kling": lambda: self._generate_kling(prompt, out_file, duration, aspect, reference_image_path),
+            "krea": lambda: self._generate_krea(prompt, out_file, duration, aspect, reference_image_path, negative_prompt),
+            "fal": lambda: self._generate_fal(prompt, out_file, duration, aspect, reference_image_path),
+            "replicate": lambda: self._generate_replicate(prompt, out_file, duration, reference_image_path),
+        }
+        if self.provider not in provider_dispatch:
+            raise ValueError(
+                f"Unknown video provider '{self.provider}'. "
+                "Set video.provider to one of: veo | kling | krea | fal | replicate."
+            )
+
+        errors: List[str] = []
         try:
-            if self.provider == "veo":
-                return self._generate_veo(prompt, out_file, duration, aspect, negative_prompt, reference_image_path)
-            elif self.provider == "kling":
-                return self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)
-            elif self.provider == "krea":
-                return self._generate_krea(prompt, out_file, duration, aspect, reference_image_path, negative_prompt)
-            elif self.provider == "fal":
-                return self._generate_fal(prompt, out_file, duration, aspect, reference_image_path)
-            elif self.provider == "replicate":
-                return self._generate_replicate(prompt, out_file, duration, reference_image_path)
-            else:
-                raise ValueError(
-                    f"Unknown video provider '{self.provider}'. "
-                    "Set video.provider to one of: veo | kling | krea | fal | replicate."
-                )
-        except _MissingVideoKeyError:
-            raise
+            return provider_dispatch[self.provider]()
         except Exception as err:
             print(f"[VideoClient] Generation with {self.provider} failed: {err}")
-            # Paid fallback cascade: kling → krea → veo → fal → replicate
-            # (skips the originally-tried provider; never falls back to free/mock)
-            for name, fn in (
-                ("kling", lambda: self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)),
-                ("krea", lambda: self._generate_krea(prompt, out_file, duration, aspect, reference_image_path, negative_prompt)),
-                ("veo", lambda: self._generate_veo(prompt, out_file, duration, aspect, negative_prompt, reference_image_path)),
-                ("fal", lambda: self._generate_fal(prompt, out_file, duration, aspect, reference_image_path)),
-                ("replicate", lambda: self._generate_replicate(prompt, out_file, duration, reference_image_path)),
-            ):
-                if name == self.provider:
-                    continue
-                try:
-                    print(f"[VideoClient] Trying {name} as fallback…")
-                    return fn()
-                except _MissingVideoKeyError:
-                    print(f"[VideoClient] {name}: no API key, skipping…")
-                    continue
-                except Exception as fb_err:
-                    print(f"[VideoClient] {name} fallback note: {str(fb_err)[:200]}")
-                    continue
+            errors.append(f"{self.provider}: {err}")
 
-            raise RuntimeError(
-                "No working paid video provider. Add at least one video API key to .env "
-                "(KLING_API_KEY_1 or KREA_API_KEY work today — see .env.example → VIDEO GENERATION), "
-                f"then retry. Last error: {err}"
-            )
+        # Paid fallback cascade: kling → krea → veo → fal → replicate
+        # (skips the originally-tried provider; never falls back to free/mock)
+        for name in ("kling", "krea", "veo", "fal", "replicate"):
+            if name == self.provider:
+                continue
+            try:
+                print(f"[VideoClient] Trying {name} as fallback…")
+                return provider_dispatch[name]()
+            except _MissingVideoKeyError as miss_err:
+                print(f"[VideoClient] {name}: {str(miss_err)[:200]}")
+                errors.append(f"{name}: {miss_err}")
+                continue
+            except Exception as fb_err:
+                print(f"[VideoClient] {name} fallback note: {str(fb_err)[:200]}")
+                errors.append(f"{name}: {fb_err}")
+                continue
+
+        key_hints = {
+            "veo": "GOOGLE_API_KEY",
+            "kling": "KLING_API_KEY_1",
+            "krea": "KREA_API_KEY",
+            "fal": "FAL_KEY",
+            "replicate": "REPLICATE_API_TOKEN",
+        }
+        primary_key = key_hints.get(self.provider, "GOOGLE_API_KEY")
+        raise RuntimeError(
+            f"No working paid video provider (primary '{self.provider}' / {primary_key} failed). "
+            "Configure or top up a paid video key in .env "
+            "(GOOGLE_API_KEY, KLING_API_KEY_1, KREA_API_KEY, FAL_KEY, or REPLICATE_API_TOKEN — "
+            f"see .env.example → VIDEO GENERATION). Details: {' | '.join(errors)}"
+        )
 
     # ─────────────────────────────────────────────────────────
     # 1. Kling AI (dual-account auto-failover, paid API)
@@ -394,6 +399,14 @@ class VideoClient:
             )
 
         client = google_genai.Client(api_key=api_key)
+        # Fail fast on 429 (quota 0 returns Retry-After: ~11h which otherwise blocks interactions.create)
+        try:
+            from google.genai._gaos.utils.retries import RetryConfig  # type: ignore
+            client.interactions.sdk_configuration.retry_config = RetryConfig(
+                strategy="none", backoff=None, retry_connection_errors=False
+            )
+        except Exception:
+            pass
         prompt_text = _truncate_prompt(prompt, max_chars=1900)
         omni_aspect = aspect_ratio if aspect_ratio in ("9:16", "16:9") else "9:16"
         omni_duration = f"{max(3, min(15, duration))}s"
@@ -432,7 +445,7 @@ class VideoClient:
             err = str(e)
             if "429" in err or "RATE_LIMIT" in err.upper() or "limit: 0" in err:
                 raise _MissingVideoKeyError(
-                    "Gemini Omni video quota is 0 on this key's free tier "
+                    "Gemini Omni video quota is 0 on GOOGLE_API_KEY's free tier "
                     "(limit: 0 requests/day — upgrade at https://ai.dev/rate-limit, "
                     "or add KLING_API_KEY_1 / KREA_API_KEY / FAL_KEY)."
                 ) from e

@@ -25,6 +25,7 @@ export type EventType =
   | 'artifact.created'
   | 'artifact.revised'
   | 'stage.completed'
+  | 'stage.failed'
   | 'qc.verdict'
   | 'render.progress'
   | 'log';

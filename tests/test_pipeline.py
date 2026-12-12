@@ -342,6 +342,104 @@ class TestAgentsWithMockedLLM:
         assert state.agents.prompt_builder
 
 
+class TestVideoClientAndGenerator:
+    """Verify paid video failure honesty, Krea payload shape, and zero-clip handling."""
+
+    def test_krea_payload_omits_negative_prompt_field(self, tmp_path, monkeypatch):
+        import io
+        import urllib.request
+        from core.video_client import VideoClient
+
+        monkeypatch.setenv("KREA_API_KEY", "test-krea-key")
+        captured = {}
+
+        class _FakeResp:
+            def __init__(self, payload: dict):
+                self._body = json.dumps(payload).encode("utf-8")
+
+            def read(self):
+                return self._body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def fake_urlopen(req, timeout=45):
+            if req.get_method() == "POST":
+                captured["payload"] = json.loads(req.data.decode("utf-8"))
+                return _FakeResp({"video_url": "https://example.com/clip.mp4"})
+            return _FakeResp({})
+
+        def fake_urlretrieve(url, filename):
+            Path(filename).write_bytes(b"fake-mp4-data")
+
+        monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+        monkeypatch.setattr(urllib.request, "urlretrieve", fake_urlretrieve)
+
+        client = VideoClient(provider="krea", model="seedance-2")
+        out = client._generate_krea(
+            "A courier walks across a misty bridge.",
+            tmp_path / "scene_01.mp4",
+            duration=5,
+            aspect="16:9",
+            negative_prompt="blurry, watermark",
+        )
+        assert Path(out).exists()
+        assert "negative_prompt" not in captured["payload"]
+        assert captured["payload"]["aspect_ratio"] == "16:9"
+
+    def test_veo_quota_zero_names_google_api_key_and_triggers_fallback(self, tmp_path, monkeypatch):
+        from core.video_client import VideoClient, _MissingVideoKeyError
+
+        monkeypatch.setattr("core.video_client._load_dotenv", lambda: None)
+        monkeypatch.setenv("GOOGLE_API_KEY", "fake-google-key")
+        for k in (
+            "KLING_API_KEY_1", "KLING_API_KEY", "KLING_ACCESS_KEY_1", "KLING_ACCESS_KEY",
+            "KLING_SECRET_KEY_1", "KLING_SECRET_KEY",
+            "KLING_API_KEY_2", "KLING_ACCESS_KEY_2", "KLING_SECRET_KEY_2",
+            "KREA_API_KEY", "KREA_API_TOKEN", "FAL_KEY", "FAL_API_KEY", "REPLICATE_API_TOKEN",
+        ):
+            monkeypatch.delenv(k, raising=False)
+
+        client = VideoClient(provider="veo", model="gemini-omni-1.2-flash")
+
+        def raise_quota(*args, **kwargs):
+            raise _MissingVideoKeyError(
+                "Gemini Omni video quota is 0 on GOOGLE_API_KEY's free tier (limit: 0 requests/day)."
+            )
+
+        monkeypatch.setattr(client, "_generate_veo", raise_quota)
+
+        with pytest.raises(RuntimeError) as exc_info:
+            client.generate("test prompt", tmp_path / "out.mp4")
+
+        msg = str(exc_info.value)
+        assert "GOOGLE_API_KEY" in msg
+
+    def test_video_generator_raises_cleanly_when_zero_clips(self, tmp_project):
+        from agents.video_generator import VideoGeneratorAgent
+
+        tmp_project.agents.prompt_builder = True
+        tmp_project.scenes = [
+            Scene(
+                scene_id=1,
+                duration_seconds=5,
+                story_beat="Robot wakes up.",
+                emotion="mysterious",
+                location_id="city",
+                video_prompt="Wide shot, static hold. Robot wakes up in fog.",
+            )
+        ]
+
+        with patch("core.video_client.VideoClient.generate", side_effect=RuntimeError("No working paid video provider (GOOGLE_API_KEY quota is 0)")):
+            with pytest.raises(RuntimeError, match="GOOGLE_API_KEY"):
+                VideoGeneratorAgent().run(tmp_project)
+
+        assert tmp_project.agents.video_generation is False
+
+
 # Allow running directly
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

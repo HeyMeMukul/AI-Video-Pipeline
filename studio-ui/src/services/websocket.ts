@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { useStudioStore } from '../store/useStudioStore';
+import {
+  useStudioStore,
+  mapBackendScene,
+  mapBackendCharacter,
+  mapBackendEnvironment,
+} from '../store/useStudioStore';
 import { StudioEvent, AgentId, EventType } from '../types/events';
 
 const AGENT_MAP: Record<string, AgentId> = {
@@ -57,6 +62,8 @@ export function useWebSocketHub() {
 
             let eventType: EventType = 'log';
             if (raw.event === 'agent.status' || raw.event === 'started') eventType = 'agent.status';
+            else if (raw.event === 'error' || raw.event === 'fatal_error') eventType = 'agent.status';
+            else if (raw.event === 'stage.failed') eventType = 'stage.failed';
             else if (raw.event === 'agent.thought') eventType = 'agent.thought';
             else if (raw.event === 'agent.handoff') eventType = 'agent.handoff';
             else if (raw.event === 'artifact.created') eventType = 'artifact.created';
@@ -64,6 +71,10 @@ export function useWebSocketHub() {
             else if (raw.event === 'stage.completed' || raw.event === 'completed') eventType = 'stage.completed';
 
             const toAgentKey: AgentId | undefined = raw.data?.to ? AGENT_MAP[raw.data.to] : undefined;
+            const isErrorEvent = raw.event === 'error' || raw.event === 'fatal_error' || raw.event === 'stage.failed';
+            const payload = isErrorEvent
+              ? { ...(raw.data || {}), status: 'failed' }
+              : raw.data || { status: raw.event };
 
             const mappedEvent: StudioEvent = {
               id: `live-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -72,40 +83,86 @@ export function useWebSocketHub() {
               type: eventType,
               agent: agentKey,
               to_agent: toAgentKey,
-              payload: raw.data || { status: raw.event },
+              payload,
               message: raw.text || `Agent [${agentKey}] live update`,
-              severity: raw.event === 'error' ? 'error' : raw.event === 'agent.handoff' ? 'handoff' : 'info',
+              severity: isErrorEvent ? 'error' : raw.event === 'agent.handoff' ? 'handoff' : 'info',
             };
 
             addEvent(mappedEvent);
 
-            // Dynamically update project artifacts in store
+            const name = raw.project_name || useStudioStore.getState().activeProjectName || 'project';
+
+            // Dynamically update project artifacts in store (map backend snake_case -> SceneModel/etc.)
+            if (raw.data?.kind === 'style_lock') {
+              useStudioStore.setState((s) => ({
+                project: {
+                  ...s.project,
+                  directorVision: {
+                    ...s.project.directorVision,
+                    styleLock: String(raw.data.style_lock ?? s.project.directorVision.styleLock),
+                    avoidConstraints: Array.isArray(raw.data.avoid)
+                      ? raw.data.avoid.map(String)
+                      : s.project.directorVision.avoidConstraints,
+                  },
+                },
+              }));
+            }
             if (raw.data?.scenes && Array.isArray(raw.data.scenes)) {
               useStudioStore.setState((s) => ({
-                project: { ...s.project, scenes: raw.data.scenes },
+                project: {
+                  ...s.project,
+                  scenes: raw.data.scenes.map((sc: any, idx: number) => mapBackendScene(sc, name, idx)),
+                },
               }));
             }
             if (raw.data?.characters && Array.isArray(raw.data.characters)) {
               useStudioStore.setState((s) => ({
-                project: { ...s.project, characters: raw.data.characters },
+                project: {
+                  ...s.project,
+                  characters: raw.data.characters.map((c: any, idx: number) =>
+                    mapBackendCharacter(String(c?.character_id ?? `char_${idx}`), c)
+                  ),
+                },
               }));
             }
             if (raw.data?.environments && Array.isArray(raw.data.environments)) {
               useStudioStore.setState((s) => ({
-                project: { ...s.project, environments: raw.data.environments },
+                project: {
+                  ...s.project,
+                  environments: raw.data.environments.map((l: any, idx: number) =>
+                    mapBackendEnvironment(String(l?.location_id ?? `loc_${idx}`), l)
+                  ),
+                },
               }));
             }
-            // Clip URLs land on their scenes when the video stage reports back
-            if (raw.data?.kind === 'clip' && Array.isArray(raw.data?.clips)) {
-              const name = raw.project_name || 'project';
+            if (raw.data?.kind === 'prompt' && Array.isArray(raw.data?.prompts)) {
               useStudioStore.setState((s) => ({
                 project: {
                   ...s.project,
                   scenes: s.project.scenes.map((sc, i) => {
-                    const abs = (raw.data.clips as unknown[])[i];
-                    if (typeof abs !== 'string' || !abs) return sc;
-                    const base = abs.split('/').pop();
-                    return base ? { ...sc, clipUrl: `/api/media/${name}/clips/${base}` } : sc;
+                    const p = raw.data.prompts[i];
+                    if (typeof p !== 'string' || !p) return sc;
+                    return { ...sc, videoPrompt: p, status: sc.clipUrl ? sc.status : 'prompted' };
+                  }),
+                },
+              }));
+            }
+            // Clip URLs land on their scenes when the video stage reports back
+            if (raw.data?.kind === 'clip' && (raw.data?.scene_clips || Array.isArray(raw.data?.clips))) {
+              const sceneClips: Record<string, unknown> | undefined = raw.data.scene_clips;
+              const clipsArr: unknown[] = Array.isArray(raw.data.clips) ? raw.data.clips : [];
+              useStudioStore.setState((s) => ({
+                project: {
+                  ...s.project,
+                  scenes: s.project.scenes.map((sc, i) => {
+                    const rawPath = sceneClips
+                      ? sceneClips[String(sc.sceneId)]
+                      : clipsArr[i];
+                    if (typeof rawPath !== 'string' || !rawPath) return sc;
+                    const base = rawPath.split('/').pop();
+                    return base
+                      ? { ...sc, clipUrl: `/api/media/${name}/clips/${base}`, status: 'rendered' }
+                      : sc;
                   }),
                 },
               }));
@@ -114,10 +171,14 @@ export function useWebSocketHub() {
               useStudioStore.setState((s) => ({
                 project: {
                   ...s.project,
-                  finalReelUrl: `/api/media/${raw.project_name}/output/final_reel.mp4`,
-                  timelineUrl: `/api/media/${raw.project_name}/output/${raw.project_name}.timeline`,
+                  finalReelUrl: `/api/media/${name}/output/final_reel.mp4`,
+                  timelineUrl: `/api/media/${name}/output/${name}.timeline`,
                 },
               }));
+            }
+            // Refresh full project state when single-stage or final run completes
+            if (raw.event === 'completed' && raw.project_name && raw.project_name === useStudioStore.getState().activeProjectName) {
+              void useStudioStore.getState().loadProject(raw.project_name);
             }
           }
         } catch (err) {
