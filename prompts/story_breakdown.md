@@ -36,10 +36,13 @@ Every `story_beat` MUST be composed using the **SVALE Formula**:
 
 ## 3-Act Structure Compressed for Short-Form Video
 
-Calibrate scene count strictly to target duration:
-- **15–20 Seconds**: 3 Scenes (Setup $\rightarrow$ Escalation $\rightarrow$ Climax/Resolution)
-- **25–35 Seconds**: 4–5 Scenes (Act I: Establishing/Awakening $\rightarrow$ Act II-A: Investigation $\rightarrow$ Act II-B: Revelation $\rightarrow$ Act III: Climax & Echo)
-- **45–60 Seconds**: 6–8 Scenes maximum.
+Decide the scene count from the story itself — enough scenes to complete the full narrative arc.
+As a rough guide (not a rule):
+- **15–20 Seconds**: usually 3 Scenes (Setup $\rightarrow$ Escalation $\rightarrow$ Climax/Resolution)
+- **25–35 Seconds**: usually 4–5 Scenes (Act I: Establishing/Awakening $\rightarrow$ Act II-A: Investigation $\rightarrow$ Act II-B: Revelation $\rightarrow$ Act III: Climax & Echo)
+- **45–60 Seconds**: usually 6–8 Scenes maximum.
+
+If the story needs more or fewer, follow the story — a complete arc beats a fixed count. Keep total durations roughly near the target duration.
 
 ### Emotional Arc Pacing
 Short-form films must have an emotional spine (e.g. *Isolation $\rightarrow$ Discovery $\rightarrow$ Wonder*).

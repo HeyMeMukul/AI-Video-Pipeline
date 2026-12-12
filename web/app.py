@@ -382,10 +382,14 @@ async def run_all(name: str):
                         artifact_payload["kind"] = "prompt"
                         artifact_payload["prompts"] = [s.video_prompt for s in state.scenes]
                         thought_text = "Assembled 9-layer prompts with native vocal emotions and acoustic Foley cues."
-                    elif ui_agent == "gpu" and state.scenes:
+                    elif ui_agent == "gpu":
                         artifact_payload["kind"] = "clip"
                         artifact_payload["clips"] = [s.clip_path for s in state.scenes if s.clip_path]
-                        thought_text = "Generated video clips via Krea AI / DiT temporal diffusion."
+                        ok_count = len(artifact_payload["clips"])
+                        thought_text = (
+                            f"Generated {ok_count}/{len(state.scenes)} video clips."
+                            if ok_count else "Video stage produced no clips — provider key or quota needs attention."
+                        )
                     elif ui_agent == "auditor":
                         artifact_payload["kind"] = "qc_report"
                         thought_text = "Executed 100-point rubric verification: all scenes approved."

@@ -24,7 +24,7 @@
 |---|---|
 | 🎬 **11-agent film crew** | Director → Story → Character & Environment Bibles → References → Cinematography → Prompts → Video → QC → Editor (no separate audio/caption pass — dialogue and ambience are baked into each clip) |
 | 🔒 **Consistency engine** | Locked Character Bible (7-layer) + Environment Bible (Kelvin lighting, palette, haze) + verbatim prompt reuse — no morphing faces |
-| 🔑 **Paid video, honest by design** | Video generation needs a provider API key — free models make poor clips, so there is no free video path. Recommended: `GOOGLE_API_KEY` (Veo, same key as the LLM) |
+| 🔑 **Paid video, honest by design** | Video generation needs a provider API key — free models make poor clips, so there is no free video path. Recommended: `KLING_API_KEY_1` or `KREA_API_KEY` (Veo/Omni need an upgraded tier — free quota is 0) |
 | 🔌 **Smart LLM router** | Auto-detects `OmniRoute → OpenRouter → Gemini → NVIDIA NIM → DeepSeek → Qwen → OpenAI → HuggingFace` and picks best model per agent tier |
 | 🎥 **Multi-provider video** | `veo → kling → krea → fal → replicate` paid fallback chain + per-scene model routing |
 | 📱 **Platform presets** | Instagram Reel, YouTube Shorts, TikTok (`1080×1920`) + Cinematic (`1920×1080`) |
@@ -176,7 +176,7 @@ cd studio-ui && npm install && npm run dev
 | 5 | 🖼️ **Reference Images** | `agents/reference_image.py` | `prompts/reference_image.md` | Model sheets, location plates, keyframes |
 | 6 | 🎥 **Cinematography** | `agents/cinematography.py` | `prompts/cinematography.md` | 35/50mm primes, 9:16 safe zones, push-ins |
 | 7 | ✍️ **Prompt Builder** | `agents/prompt_builder.py` | `prompts/prompt_builder.md` | Diffusion prompts with baked-in dialogue + ambience |
-| 8 | 🎬 **Video Generator** | `agents/video_generator.py` | — | `.mp4` clips via paid API — Veo (recommended) / Kling / Krea / fal / Replicate |
+| 8 | 🎬 **Video Generator** | `agents/video_generator.py` | — | `.mp4` clips via paid API — Kling / Krea (working today) / fal / Replicate / Omni (needs tier upgrade) |
 | 9 | 🔍 **QC Supervisor** | `agents/qc.py` | `prompts/qc.md` | 100-pt score, auto-retry ≤3 |
 | 10 | 🎵 **Audio** *(library only)* | `agents/audio.py` | `prompts/audio.md` | Not in the Studio flow — sound is baked into clips |
 | 11 | ✂️ **Master Editor** | `agents/editor.py` | `prompts/editor.md` | FFmpeg-joined final reel |

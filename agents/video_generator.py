@@ -74,10 +74,13 @@ class VideoGeneratorAgent:
 
             state.save()
 
-        state.agents.video_generation = True
+        state.agents.video_generation = generated > 0
         state.save()
 
-        ok(f"Video generation stage complete. Generated: {generated}, Skipped: {skipped}.")
+        if generated == 0:
+            warn("Video generation produced no clips — flag left False so the stage can be retried.")
+        else:
+            ok(f"Video generation stage complete. Generated: {generated}, Skipped: {skipped}.")
         return state
 
     def regenerate_scene(self, state: ProjectState, scene_id: int) -> ProjectState:

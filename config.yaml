@@ -59,12 +59,12 @@ llm:
 # ─────────────────────────────────────────────
 # Video Generation — PAID ONLY (no free tier by design)
 # Free models make poor clips. Add a provider key to .env.
-# Recommended: GOOGLE_API_KEY (Veo — same key as the LLM).
+# Recommended: KLING_API_KEY_1 or KREA_API_KEY (Veo/Omni need an upgraded tier — free quota is 0).
 # ─────────────────────────────────────────────
 video:
   # Provider: veo | kling | krea | fal | replicate
-  provider: veo                        # Veo 3.1 — best quality
-  model: "veo-3.1-generate-preview"       # Veo 3.1 — Lite tier first if visible on key
+  provider: veo                        # Paid video API (GOOGLE_API_KEY + billing; Veo is enterprise-only, Omni free tier is 0)
+  model: "gemini-omni-1.2-flash"         # native video + audio, 3–15s per clip (needs upgraded tier, NOT free tier)
   default_duration_seconds: 5
   default_aspect_ratio: "9:16"
   fps: 30
@@ -73,11 +73,11 @@ video:
   # ── Model Router — picks cheapest that meets quality bar ──
   # Each scene type routes to a different model
   model_router:
-    establishing:    "veo-3.1-generate-preview"
-    character_wide:  "veo-3.1-generate-preview"
-    character_close: "veo-3.1-generate-preview"
-    i2v_available:   "veo-3.1-generate-preview"
-    free_first:      "veo-3.1-generate-preview"
+    establishing:    "gemini-omni-1.2-flash"
+    character_wide:  "gemini-omni-1.2-flash"
+    character_close: "gemini-omni-1.2-flash"
+    i2v_available:   "gemini-omni-1.2-flash"
+    free_first:      "gemini-omni-1.2-flash"
 
   # ── Fallback chain (paid providers only) ───────────────────
   fallback_order:

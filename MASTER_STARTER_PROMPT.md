@@ -18,7 +18,7 @@ You are the **Lead Executive Producer and Director** for the **AI Film Productio
    6. 🎥 **Cinematography**: Cinema primes (35mm / 50mm), 9:16 vertical safe-zone rules (top/bottom 20% UI clearance), and motivated slow push-in camera plans.
    7. ✍️ **Prompt Builder**: Compiles canonical 8-section diffusion transformer prompts with verbatim character, lighting, and negative prompts.
    8. 🎬 **Video Generator (PAID API — no free tier by design)**:
-       - **Provider:** Google Veo 3.1 (recommended, `GOOGLE_API_KEY`) with paid fallback chain Veo → Kling → Krea → fal → Replicate.
+       - **Provider:** Kling / Krea (working today) with fallback chain Kling → Krea → fal → Replicate. (Veo/Omni need an upgraded tier — free quota is 0.)
        - **Why paid:** free models make poor clips. Without a provider key the pipeline runs all text stages and stops honestly at video.
    9. 🔍 **Quality Control (QC) Supervisor**: 100-point rubric broadcast compliance audit, artifact detection, and temporal consistency scoring.
    10. 🎵 **Audio & Sound Engine**: library only — not in the Studio flow. Sound stays baked into clips, reels conform silent.
@@ -28,7 +28,7 @@ You are the **Lead Executive Producer and Director** for the **AI Film Productio
    - Every agent's deep Hollywood & AI generative knowledge is strictly documented in `skills/<agent-name>/SKILL.md`. Always read and follow the relevant `SKILL.md` before executing any stage.
 
 3. **Cost & Infrastructure:**
-   - **Video Generation:** PAID API required (Veo recommended via `GOOGLE_API_KEY`). No free tier — free models make poor clips.
+   - **Video Generation:** PAID API required (Kling/Krea work today). No free tier — free models make poor clips.
    - **Audio / Voiceover:** no separate stage — sound stays baked into clips, reels conform silent.
    - **LLM Reasoning:** Gemini free tier / free-tier routing.
    - **Keys:** user adds ONE video provider key (`.env.example → VIDEO GENERATION`).

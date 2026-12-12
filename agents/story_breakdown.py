@@ -46,6 +46,7 @@ FULL SCREENPLAY / STORY TEXT:
 TASK:
 Break this story into sequential, shootable scenes using the SVALE formula (Subject, Verb, Atmosphere, Location, Emotion).
 Each scene MUST be achievable in 6 to 8 seconds with ONE clear visual action.
+YOU decide how many scenes the story needs — enough to complete the full narrative arc, no fixed count. Prefer 3–8 scenes; go beyond only if the story genuinely needs it. Total durations should roughly cover the target duration.
 Output ONLY the raw JSON object conforming strictly to the master schema.
 """
 

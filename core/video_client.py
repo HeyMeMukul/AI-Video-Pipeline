@@ -25,7 +25,7 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
@@ -74,7 +74,7 @@ class _MissingVideoKeyError(ValueError):
 NO_VIDEO_KEY_MESSAGE = (
     "Video generation needs a paid API key — free models make poor clips, "
     "so this project has no free video path by design. "
-    "Add ONE of these to .env (GOOGLE_API_KEY for Veo is recommended): "
+    "Add ONE of these to .env (KLING_API_KEY_1 or KREA_API_KEY work today): "
     "GOOGLE_API_KEY (Veo) | KLING_API_KEY_1 (Kling) | KREA_API_KEY (Krea) | "
     "FAL_KEY (fal.ai) | REPLICATE_API_TOKEN (Replicate). "
     "See .env.example → VIDEO GENERATION."
@@ -120,7 +120,7 @@ class VideoClient:
         print(f"[VideoClient] Requesting video ({self.provider}:{self.model}) -> {out_file.name}")
         try:
             if self.provider == "veo":
-                return self._generate_veo(prompt, out_file, duration, aspect, negative_prompt)
+                return self._generate_veo(prompt, out_file, duration, aspect, negative_prompt, reference_image_path)
             elif self.provider == "kling":
                 return self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)
             elif self.provider == "krea":
@@ -143,7 +143,7 @@ class VideoClient:
             for name, fn in (
                 ("kling", lambda: self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)),
                 ("krea", lambda: self._generate_krea(prompt, out_file, duration, aspect, reference_image_path, negative_prompt)),
-                ("veo", lambda: self._generate_veo(prompt, out_file, duration, aspect, negative_prompt)),
+                ("veo", lambda: self._generate_veo(prompt, out_file, duration, aspect, negative_prompt, reference_image_path)),
                 ("fal", lambda: self._generate_fal(prompt, out_file, duration, aspect, reference_image_path)),
                 ("replicate", lambda: self._generate_replicate(prompt, out_file, duration, reference_image_path)),
             ):
@@ -161,7 +161,7 @@ class VideoClient:
 
             raise RuntimeError(
                 "No working paid video provider. Add at least one video API key to .env "
-                "(GOOGLE_API_KEY for Veo is recommended — see .env.example → VIDEO GENERATION), "
+                "(KLING_API_KEY_1 or KREA_API_KEY work today — see .env.example → VIDEO GENERATION), "
                 f"then retry. Last error: {err}"
             )
 
@@ -375,85 +375,79 @@ class VideoClient:
         duration: int,
         aspect_ratio: str,
         negative_prompt: str,
+        reference_image_path: Optional[str] = None,
     ) -> str:
-        """Google Veo 3.1 via google.genai SDK."""
+        """Google Gemini Omni Flash video via Interactions API (Veo is dead on API keys).
+
+        Sends the scene prompt (+ optional keyframe image) to
+        gemini-omni-1.2-flash, which returns an mp4 with native audio.
+        Duration 3–15s (clamped to scene length), aspect 9:16/16:9.
+        """
         from google import genai as google_genai  # type: ignore
-        from google.genai import types as gtypes  # type: ignore
 
         _load_dotenv()
         api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
         if not api_key:
             raise _MissingVideoKeyError(
-                "GOOGLE_API_KEY not found. Add it to .env to use Veo "
+                "GOOGLE_API_KEY not found. Add it to .env to use Gemini Omni video "
                 "(get one at https://aistudio.google.com/apikey)."
             )
 
         client = google_genai.Client(api_key=api_key)
-        veo_duration = max(5, min(8, duration))
         prompt_text = _truncate_prompt(prompt, max_chars=1900)
-        veo_aspect = aspect_ratio if aspect_ratio in ("9:16", "16:9", "1:1") else "9:16"
+        omni_aspect = aspect_ratio if aspect_ratio in ("9:16", "16:9") else "9:16"
+        omni_duration = f"{max(3, min(15, duration))}s"
 
-        veo_models = [
-            "veo-3.1-generate-preview",
-            "veo-3.1-fast-generate-preview",
-            "veo-3-generate-preview",
-            "veo-2.0-generate-001",
-        ]
-        if "veo" in self.model:
-            if self.model in veo_models:
-                veo_models = [self.model] + [m for m in veo_models if m != self.model]
-            else:
-                veo_models = [self.model] + veo_models
+        model = "gemini-omni-1.2-flash"
+        if self.model and "omni" in self.model:
+            model = self.model
 
-        last_err = None
-        for veo_model in veo_models:
-            try:
-                print(f"[VideoClient] Submitting Veo job ({veo_model}): {output_path.name}…")
-                operation = client.models.generate_videos(
-                    model=veo_model,
-                    source=gtypes.GenerateVideosSource(prompt=prompt_text),
-                    config=gtypes.GenerateVideosConfig(
-                        aspect_ratio=veo_aspect,
-                        number_of_videos=1,
-                        duration_seconds=veo_duration,
-                    ),
-                )
+        # Optional first-frame conditioning (reads image bytes, never paths)
+        content: Any = prompt_text
+        if reference_image_path:
+            ref = Path(reference_image_path)
+            if ref.exists() and ref.stat().st_size > 1000:
+                import base64 as _b64
+                import mimetypes as _mt
+                mime = _mt.guess_type(str(ref))[0] or "image/png"
+                content = [
+                    {"type": "image", "data": _b64.b64encode(ref.read_bytes()).decode(), "mime_type": mime},
+                    {"type": "text", "text": prompt_text},
+                ]
 
-                max_polls = 60
-                polls = 0
-                while not operation.done and polls < max_polls:
-                    time.sleep(10)
-                    operation = client.operations.get(operation)
-                    polls += 1
-                    print(f"[VideoClient] Veo processing… ({polls * 10}s elapsed)")
+        print(f"[VideoClient] Submitting Omni job ({model}, {omni_duration}, {omni_aspect}): {output_path.name}…")
+        try:
+            interaction = client.interactions.create(
+                model=model,
+                input=content,
+                response_format={
+                    "type": "video",
+                    "aspect_ratio": omni_aspect,
+                    "duration": omni_duration,
+                    "resolution": "1080p",
+                },
+                timeout=600.0,
+            )
+        except Exception as e:
+            err = str(e)
+            if "429" in err or "RATE_LIMIT" in err.upper() or "limit: 0" in err:
+                raise _MissingVideoKeyError(
+                    "Gemini Omni video quota is 0 on this key's free tier "
+                    "(limit: 0 requests/day — upgrade at https://ai.dev/rate-limit, "
+                    "or add KLING_API_KEY_1 / KREA_API_KEY / FAL_KEY)."
+                ) from e
+            raise RuntimeError(f"Omni request failed: {err[:300]}")
 
-                if not operation.done:
-                    raise TimeoutError(f"Veo job timed out after {polls * 10}s")
+        video = getattr(interaction, "output_video", None)
+        data = getattr(video, "data", None) if video else None
+        if not data:
+            raise RuntimeError(f"Omni returned no video data (status: {getattr(interaction, 'status', '?')})")
 
-                if not operation.response or not operation.response.generated_videos:
-                    raise RuntimeError("Veo returned empty response (no generated_videos)")
-
-                video = operation.response.generated_videos[0]
-                client.files.download(file=video.video, download_path=str(output_path))
-                print(f"[VideoClient] ✅ Veo Video Saved: {output_path}")
-                return str(output_path)
-
-            except Exception as e:
-                err_msg = str(e)
-                if "RESOURCE_EXHAUSTED" in err_msg or "quota" in err_msg.lower():
-                    print(f"[VideoClient] Veo quota exceeded on {veo_model}: {err_msg[:200]}")
-                    last_err = e
-                    break
-                elif "INVALID_ARGUMENT" in err_msg:
-                    print(f"[VideoClient] Veo invalid arg on {veo_model}: {err_msg[:200]}")
-                    last_err = e
-                    continue
-                else:
-                    print(f"[VideoClient] Veo error on {veo_model}: {err_msg[:200]}")
-                    last_err = e
-                    continue
-
-        raise RuntimeError(f"All Veo model tiers failed. Last error: {last_err}")
+        import base64 as _b64mod
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(_b64mod.b64decode(data))
+        print(f"[VideoClient] ✅ Omni Video Saved: {output_path} ({len(data) // 1024}KB b64)")
+        return str(output_path)
 
     # ─────────────────────────────────────────────────────────
     # 3. fal.ai (cheap paid — LTX-Video / Wan 2.1)
@@ -596,8 +590,8 @@ class VideoClient:
             "aspect_ratio": krea_aspect,
             "duration": krea_duration,
         }
-        if negative_prompt:
-            payload["negative_prompt"] = negative_prompt
+        # NOTE: this endpoint rejects unknown keys — negative prompt stays
+        # in the main prompt text only, never as a separate field.
 
         # Image-to-Video if reference frame exists
         if reference_image_path and Path(reference_image_path).exists() and Path(reference_image_path).stat().st_size > 1000:

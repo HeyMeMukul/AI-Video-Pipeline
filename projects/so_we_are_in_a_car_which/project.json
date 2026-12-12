@@ -1,0 +1,189 @@
+{
+  "project_id": "a1e81a3d",
+  "project_name": "so_we_are_in_a_car_which",
+  "created_at": "2026-12-12T19:40:15.354784+00:00",
+  "updated_at": "2026-12-12T19:42:26.887497+00:00",
+  "story": "SO we are in a car which is OGGY and THE COCKRACHES cartoon JACK's car and we pass from the road in FRONT of OGGY's house and then we came out of the car and there we see OGGY , JACK , OLLY , BOB and COCKRACHES enjoying And the weather was too good.. ",
+  "target_duration_seconds": 30,
+  "platform": "instagram_reel",
+  "aspect_ratio": "9:16",
+  "style": "Cinematic Realism, Atmospheric Lighting",
+  "tone": "hyper-kinetic, intense, propulsive",
+  "director_notes": {
+    "visual_style": "Grounded cinematic live-action realism translating cartoon motifs into tactile, photographic reality. Rendered on 35mm film stock with subtle halation on metallic automotive highlights, balanced dynamic range with deep rich blacks, and a saturated warm palette of sun-drenched suburban greens, asphalt greys, and vibrant automotive enamel.",
+    "camera_style": "Strict 9:16 vertical composition with all primary action centered within the 60% safe zone. Dynamic hood-mounted low-angle tracking shots transitioning to smooth, deliberate Steadicam push-ins at waist level; shot on 28mm and 50mm anamorphic prime lenses with locked horizon lines and zero rapid whip pans.",
+    "lighting": "Motivated late-afternoon golden hour sunlight at 3500K casting long dramatic shadows across the pavement. Strong golden rim-lighting on vehicle edges and character silhouettes, complemented by a soft volumetric atmospheric haze with floating dust motes in sunbeams.",
+    "editing": "Propulsive, rhythmic cutting with 3 to 4 second average shot durations across the 30-second runtime. Hard cuts on kinetic motion (car wheel rotation, car door swing, wide reveal) with seamless eye-line matches centered vertically for mobile consumption.",
+    "music": "128 BPM, aggressive euphoric drive, heavy analog bass synth paired with punchy acoustic percussion, dense kinetic texture, building rapidly from muffled interior car hum to an explosive, vibrant outdoor crescendo.",
+    "style_lock": "Cinematic live-action photorealism, vibrant amber and suburban emerald palette at 3500K, low golden-hour sun with warm volumetric haze, 35mm anamorphic grain, photorealistic high-fidelity textures.",
+    "avoid": [
+      "2d flat cartoon cel animation",
+      "rapid chaotic whip pans or disorienting camera shake",
+      "morphing car bodywork or shifting vehicle colors",
+      "distorted anatomy, extra limbs, or deformed hands",
+      "blown-out clipped sky highlights or noisy crushed blacks",
+      "text overlays, titles, watermarks, or ui elements inside frame",
+      "abrupt character pops or shifting facial features between frames",
+      "fast chaotic motion or erratic camera whipping",
+      "unwanted additional characters appearing in frame",
+      "sudden jarring background pop-in or color flickering"
+    ]
+  },
+  "characters": {},
+  "locations": {
+    "oggy_front_yard": {
+      "location_id": "oggy_front_yard",
+      "name": "Oggy's Suburban Front Yard",
+      "time_of_day": "late afternoon golden hour",
+      "weather": "crisp clear air with backlit floating volumetric dust motes",
+      "lighting": "Direct low-angle 3500K golden backlight casting vibrant glowing rims on grass blades and warm deep ambient fill",
+      "color_palette": "suburban emerald green, radiant golden amber, warm sunbaked terra-cotta",
+      "key_elements": [
+        "sprawling manicured emerald lawn with individual backlit blades of grass",
+        "iconic stylized suburban house facade with tiled roof and sun-warmed painted trim",
+        "smooth concrete sidewalk curb bordering the edge of the front lawn",
+        "cobblestone front garden path leading to a welcoming porch step"
+      ],
+      "style_keywords": [
+        "cinematic live-action photorealism",
+        "vibrant golden hour 3500K",
+        "suburban emerald lawn",
+        "35mm film halation",
+        "photorealistic tactile reality"
+      ],
+      "prompt_block": "Sprawling suburban front yard with iconic house backdrop, late afternoon golden hour with warm volumetric atmospheric haze, low-angle 3500K backlit golden sunlight with intense rim lighting and long soft shadows, lush manicured emerald lawn grass, concrete sidewalk curb, cobblestone front path, floating airborne dust motes in sunbeams with dynamic lens flares."
+    },
+    "suburban_street": {
+      "location_id": "suburban_street",
+      "name": "Suburban Street at Golden Hour",
+      "time_of_day": "late afternoon golden hour",
+      "weather": "clear skies with warm volumetric atmospheric haze and dry gentle breeze",
+      "lighting": "Low-angle 3500K golden hour sunlight casting long dramatic shadows across the dark pavement with intense rim lighting",
+      "color_palette": "vibrant amber, asphalt slate grey, suburban emerald green",
+      "key_elements": [
+        "freshly paved dark asphalt road with subtle sun-warmed oil sheen",
+        "clean white-painted concrete curb bordering manicured emerald grass lawns",
+        "classic suburban wooden fence panels catching warm side-light",
+        "retro suburban street lamp posts with unlit glass lanterns reflecting the golden sky"
+      ],
+      "style_keywords": [
+        "cinematic live-action photorealism",
+        "3500K golden hour light",
+        "35mm anamorphic grain",
+        "vibrant amber warmth",
+        "photorealistic high-fidelity textures"
+      ],
+      "prompt_block": "Suburban neighborhood street setting with dark asphalt road, late afternoon golden hour with warm volumetric haze, low-angle 3500K golden sunlight casting long dramatic shadows and intense rim light on curbs, crisp white concrete curb edges, manicured green lawns, classic retro streetlamp posts, floating dust motes in sunbeams with subtle anamorphic lens halation."
+    }
+  },
+  "scenes": [
+    {
+      "scene_id": 1,
+      "duration_seconds": 7,
+      "story_beat": "Jack's vintage custom hot-rod (Subject) speeds along the black asphalt (Verb) under glowing golden-hour sunlight (Atmosphere) directly past Oggy's iconic suburban house (Location) with propulsive velocity (Emotion).",
+      "emotion": "propulsive",
+      "location_id": "suburban_street",
+      "character_ids": [
+        "jacks_car"
+      ],
+      "camera": null,
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 2,
+      "duration_seconds": 8,
+      "story_beat": "The chrome car door (Subject) swings dramatically open onto the grass (Verb) through backlit volumetric dust haze (Atmosphere) at the edge of the front lawn curb (Location) with intense dynamic flare (Emotion).",
+      "emotion": "intense",
+      "location_id": "oggy_front_yard",
+      "character_ids": [
+        "jacks_car"
+      ],
+      "camera": null,
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 3,
+      "duration_seconds": 7,
+      "story_beat": "Oggy, Jack, Olly, and Bob (Subject) cheer and lounge in lawn chairs (Verb) beneath warm 3500K golden light (Atmosphere) across the sprawling emerald front yard (Location) with vibrant euphoria (Emotion).",
+      "emotion": "joyful",
+      "location_id": "oggy_front_yard",
+      "character_ids": [
+        "oggy",
+        "jack",
+        "olly",
+        "bob"
+      ],
+      "camera": null,
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 4,
+      "duration_seconds": 8,
+      "story_beat": "The three tiny cockroaches (Subject) raise their tiny arms in celebration (Verb) atop a sweating glass soda bottle (Atmosphere) embedded in the sunlit lawn grass (Location) with triumphant mischief (Emotion).",
+      "emotion": "triumphant",
+      "location_id": "oggy_front_yard",
+      "character_ids": [
+        "cockroaches"
+      ],
+      "camera": null,
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    }
+  ],
+  "audio_plan": null,
+  "project_dir": "/home/cyb3rfy/AI-Video/projects/so_we_are_in_a_car_which",
+  "references_dir": "/home/cyb3rfy/AI-Video/projects/so_we_are_in_a_car_which/references",
+  "storyboards_dir": "/home/cyb3rfy/AI-Video/projects/so_we_are_in_a_car_which/storyboards",
+  "clips_dir": "/home/cyb3rfy/AI-Video/projects/so_we_are_in_a_car_which/clips",
+  "audio_dir": "/home/cyb3rfy/AI-Video/projects/so_we_are_in_a_car_which/audio",
+  "output_dir": "/home/cyb3rfy/AI-Video/projects/so_we_are_in_a_car_which/output",
+  "final_reel_path": "",
+  "agents": {
+    "director": true,
+    "story_breakdown": true,
+    "character_bible": false,
+    "environment_bible": true,
+    "reference_images": false,
+    "cinematography": false,
+    "prompt_builder": false,
+    "video_generation": false,
+    "qc": false,
+    "audio": false,
+    "editor": false
+  }
+}

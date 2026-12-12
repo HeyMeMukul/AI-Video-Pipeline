@@ -95,6 +95,21 @@ export function useWebSocketHub() {
                 project: { ...s.project, environments: raw.data.environments },
               }));
             }
+            // Clip URLs land on their scenes when the video stage reports back
+            if (raw.data?.kind === 'clip' && Array.isArray(raw.data?.clips)) {
+              const name = raw.project_name || 'project';
+              useStudioStore.setState((s) => ({
+                project: {
+                  ...s.project,
+                  scenes: s.project.scenes.map((sc, i) => {
+                    const abs = (raw.data.clips as unknown[])[i];
+                    if (typeof abs !== 'string' || !abs) return sc;
+                    const base = abs.split('/').pop();
+                    return base ? { ...sc, clipUrl: `/api/media/${name}/clips/${base}` } : sc;
+                  }),
+                },
+              }));
+            }
             if (raw.data?.final_reel) {
               useStudioStore.setState((s) => ({
                 project: {
