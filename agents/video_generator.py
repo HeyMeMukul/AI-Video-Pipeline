@@ -38,57 +38,6 @@ class VideoGeneratorAgent:
         ])
         negative_prompt_str = ", ".join(dict.fromkeys(master_negatives))
 
-        # Check if Kaggle batch cloud rendering is enabled
-        if getattr(client, "provider", "") == "kaggle":
-            from core.kaggle_client import KaggleVideoClient
-            k_client = KaggleVideoClient()
-            if k_client.is_configured():
-                print("   ⚡ Batch rendering all scenes on Kaggle Cloud GPU (16GB Tesla T4)…")
-                scenes_to_render = []
-                for s in state.scenes:
-                    if not s.clip_path or not Path(s.clip_path).exists() or force_regenerate:
-                        ref_img = self._resolve_reference_image(state, s)
-                        sfx_prompt = ""
-                        if state.audio_plan and state.audio_plan.sound_effects:
-                            for fx in state.audio_plan.sound_effects:
-                                if fx.get("scene_id") == s.scene_id:
-                                    sfx_prompt = fx.get("type", "")
-                                    break
-                        if not sfx_prompt:
-                            sfx_prompt = f"Cinematic sound design, luxury commercial sound effect, {s.story_beat[:60]}, high fidelity"
-
-                        # Build dedicated SDXL-Lightning image prompt for keyframe plate
-                        img_prompt = self._build_keyframe_prompt(state, s)
-                        asp = getattr(state, "aspect_ratio", "") or ("16:9" if ("16:9" in state.platform or state.platform == "cinematic") else "9:16")
-
-                        scenes_to_render.append({
-                            "scene_id": s.scene_id,
-                            "prompt": s.video_prompt,
-                            "image_prompt": img_prompt,
-                            "duration": s.duration_seconds,
-                            "aspect_ratio": asp,
-                            "motion_score": s.camera.motion_score if s.camera else 0.45,
-                            "camera_vector": s.camera.camera_vector if s.camera else {},
-                            "negative_prompt": negative_prompt_str,
-                            "reference_image": str(ref_img) if ref_img else "",
-                            "sfx_prompt": sfx_prompt,
-                        })
-                if scenes_to_render:
-                    k_client.render_scenes(scenes_to_render, Path(state.clips_dir))
-                    for s in state.scenes:
-                        s_clip = scene_clip_path(state.clips_dir, s.scene_id)
-                        if s_clip.exists():
-                            s.clip_path = str(s_clip)
-                            s.regeneration_count += 1
-                            generated += 1
-                            ok(f"   ✅ Scene {s.scene_id:02d} clip received from Kaggle -> {s_clip.name}")
-                        s_frame = Path(state.storyboards_dir) / f"scene_{s.scene_id:02d}_frame.png"
-                        if s_frame.exists():
-                            s.reference_image_path = str(s_frame)
-                    state.agents.video_generation = True
-                    state.save()
-                    return state
-
         for scene in state.scenes:
             clip_path = scene_clip_path(state.clips_dir, scene.scene_id)
 

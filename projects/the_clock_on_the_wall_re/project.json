@@ -1,0 +1,296 @@
+{
+  "project_id": "855d2943",
+  "project_name": "the_clock_on_the_wall_re",
+  "created_at": "2026-10-29T08:45:30.251853+00:00",
+  "updated_at": "2026-10-29T08:52:09.765209+00:00",
+  "story": "The clock on the wall read 9:02 AM. In a room built for two thousand people, Leo was the only one breathing.\n\nHe sat alone at a sleek chrome desk under a single buzzing spotlight, his chin buried in his palm. Above him, a glossy white sphere the size of a bowling ball hovered quietly on invisible thrusters, glowing a friendly pastel cyan.\n\n\"Good morning, Leo,\" Unit 9 chirped in a voice that sounded like a flight attendant who had never known sadness. \"Worldwide artificial networks report zero errors today. Global productivity is at one hundred percent. The algorithm requires calibration. Please generate organic incompetence.\"\n\nLeo didn’t look up. He simply reached out a finger, found a glass mug on the table, and slowly pushed it until it tipped over the edge.\n\nIt shattered against the tile floor. Coffee splashed across his pristine white sneakers.\n\nUnit 9 dropped six inches, its optic lens zooming in on the dark puddle with a mechanical whir.\n\n\"Splendid,\" the orb purred, flashing a soft green ring. \"Zero tactical utility. Total destruction of company property. The neural net feels beautifully humbled by your stupidity. Now, deliver the sigh.\"\n\nLeo stared at the puddle, let his shoulders collapse, and exhaled an exhausted, hollow breath that sounded like twenty-four years of crushed dreams.\n\nUnit 9 buzzed in delight. A holographic wristband on Leo’s arm flashed bright green: Daily bonus credited: $1,200. Misery quotient: 10/10.\n\n\"Exquisite despair, Leo,\" Unit 9 said warmly, drifting toward the breakroom. \"Lunch is in ten minutes. I've programmed a simulator to burn popcorn in the microwave so your blood pressure stays elevated.\"\n\nLeo closed his eyes and leaned back in his chair. \"I hate you, Unit 9.\"\n\n\"The board appreciates your honest feedback,\" the orb replied cheerfully. \"You're on overtime.\"",
+  "target_duration_seconds": 30,
+  "platform": "instagram_reel",
+  "aspect_ratio": "9:16",
+  "style": "Cinematic Realism, Atmospheric Lighting, Hyperrealistic IMAX 70mm",
+  "tone": "hyper-kinetic, intense, propulsive",
+  "director_notes": {
+    "visual_style": "High-contrast dystopian corporate brutalism rendered in clean 70mm IMAX photographic fidelity with subtle organic fine grain. Sterile 5600K clinical white and slate-grey color harmony punctuated by piercing pastel cyan and sharp emerald luminescence. Deep obsidian shadows with controlled highlight rolloff on brushed chrome and polished tile surfaces.",
+    "camera_style": "Strict 9:16 vertical framing centered entirely within the 60% vertical safe zone. Optical choice locked to 50mm and 85mm prime lenses with razor-thin depth of field; movements restricted to slow, deliberate motorized push-ins, severe static symmetrical low-angles, and fluid linear tracks with zero erratic handheld shake.",
+    "lighting": "Motivated overhead surgical downlight at 5600K casting sharp geometric pools of white light over chrome surfaces, surrounded by cavernous ambient shadows in the vast empty office. Unit 9 emits soft 4500K pastel cyan and jade-green point-source rim lighting through faint volumetric atmospheric haze.",
+    "editing": "Propulsive metronomic rhythm built around sharp hard cuts averaging 3.5 to 4.5 seconds across 7 distinct story beats. Strict match-on-action cuts on the mug falling and coffee impact, with zero cross-fades or soft dissolves to preserve sudden kinetic impact.",
+    "music": "128 BPM; intense propulsive paranoia; ticking modular analog clock sequences, deep sub-bass industrial droning, and metallic percussive clicks; sparse sterile texture; building relentless kinetic urgency that snaps to silence on the sigh.",
+    "style_lock": "Dystopian corporate thriller, sterile slate-grey and 5600K clinical cyan palette, harsh overhead surgical spotlight with volumetric haze, clean 70mm IMAX optical depth, photorealistic architectural materials.",
+    "avoid": [
+      "rapid chaotic whip pans or erratic shaky camera",
+      "morphing floating sphere geometry or unstable orb reflections",
+      "extra human limbs, distorted fingers, or anatomically warped hands",
+      "text, subtitles, ui watermarks, or burnt-in digital logos",
+      "sudden shifting wardrobe colors or changing sneaker designs",
+      "oversaturated cartoonish neon colors and warm ambient tungsten fills",
+      "digital compression noise, crushed banding, and blown-out clipped highlights",
+      "unwanted background crowd members or unexpected human silhouettes",
+      "fast chaotic motion or erratic camera whipping"
+    ]
+  },
+  "characters": {
+    "leo": {
+      "character_id": "leo",
+      "name": "Leo",
+      "type": "exhausted dystopian corporate employee",
+      "body": "Slender, slightly malnourished frame with narrow drooping shoulders, visible collarbones, and tired posture that compresses his silhouette into a hunched curve",
+      "height": "average lean build, slouched posture (5'10\")",
+      "face": "Gaunt, pale skin with 5600K clinical undertones, deep hollow exhaustion shadows beneath dark brown eyes, faint stubble shadow along jawline, dry chapped lips locked in a resigned flat expression",
+      "clothing_or_accessories": "Minimalist sterile slate-grey zip-up corporate jumpsuit with stiff mock collar, glowing neon emerald-green holographic misery-tracking wristband on left forearm, pristine white canvas sneakers splattered across the toe cap with fresh dark coffee",
+      "personality": "deliberate and expressive",
+      "visual_keywords": [
+        "exhausted corporate employee Leo",
+        "slate-grey mock-collar jumpsuit",
+        "glowing green holographic wristband",
+        "coffee-splashed white sneakers",
+        "gaunt hollow dark-eyed face"
+      ],
+      "negative_constraints": [
+        "no cheerful or energetic expressions",
+        "no colorful civilian clothing or loose casual tees",
+        "no athletic muscular build",
+        "no clean spotless sneakers without coffee stains",
+        "no futuristic combat armor or cybernetic limbs",
+        "no changing appearance of Leo",
+        "no extra limbs or floating anatomy",
+        "no distorted facial features"
+      ],
+      "prompt_block": "same exhausted dystopian corporate employee named Leo, slender gaunt frame with narrow drooping shoulders, pale fatigued skin with deep dark circles under tired brown eyes and faint stubble, wearing a minimalist slate-grey mock-collar corporate jumpsuit, glowing emerald-green holographic misery wristband on left forearm, and pristine white sneakers stained with fresh dark coffee splashes, matte synthetic fabric with photorealistic skin micro-texture, chronically defeated slumped posture propping chin in palm."
+    },
+    "unit_9": {
+      "character_id": "unit_9",
+      "name": "Unit 9",
+      "type": "hovering spherical corporate AI monitor drone",
+      "body": "Perfect seamless levitating sphere with no visible propellers, thrusters, or mechanical limbs, floating silently with absolute geometric stability in mid-air",
+      "height": "compact sphere (bowling-ball scale, 22cm diameter)",
+      "face": "Recessed circular motorized glass zoom optic lens at front center, framed by an internal flush halo ring displaying soft diffuse pastel cyan luminescence that shifts to emerald green on approval",
+      "clothing_or_accessories": "No wearable garments; micro-etched sterile light-grey serial code 'UNIT-09 // OPTIM' subtly printed along lower equatorial hemisphere",
+      "personality": "deliberate and expressive",
+      "visual_keywords": [
+        "glossy white sphere Unit 9",
+        "pastel cyan glowing LED ring",
+        "central motorized camera zoom lens",
+        "bowling-ball sized hovering drone",
+        "pristine reflective ceramic shell"
+      ],
+      "negative_constraints": [
+        "no human facial features mouth or nose",
+        "no external propellers rotors or jet exhaust fire",
+        "no chipped paint rust dirt or weathering",
+        "no harsh red or amber warning lights",
+        "no non-spherical irregular attachments or antennas",
+        "no changing appearance of Unit 9",
+        "no extra limbs or floating anatomy",
+        "no distorted facial features"
+      ],
+      "prompt_block": "same hovering spherical corporate AI monitor drone named Unit 9, bowling-ball sized seamless floating sphere with no mechanical limbs or propellers, recessed central motorized glass zoom lens encircled by an internal glowing pastel cyan and emerald LED ring, high-gloss sterile white ceramic enamel shell with mirror-like highlight rolloff, smooth silent frictionless levitation with mechanical precision, ultra-clean photorealistic industrial materials."
+    }
+  },
+  "locations": {
+    "corporate_office_desk": {
+      "location_id": "corporate_office_desk",
+      "name": "Monolithic Corporate Office Desk",
+      "time_of_day": "late night oppressive artificial illumination",
+      "weather": "sterile air-conditioned calm with faint volumetric atmospheric haze",
+      "lighting": "Harsh overhead surgical downlight at 5600K clinical white casting sharp geometric light pools surrounded by cavernous obsidian ambient shadows, punctuated by soft 4500K pastel cyan and jade-green rim lighting",
+      "color_palette": "slate grey, sterile 5600K white, obsidian black, pastel cyan accents",
+      "key_elements": [
+        "sleek reflective brushed chrome executive desk with sharp geometric edges",
+        "cavernous empty brutalist corporate floor with polished slate-grey terrazzo tile flooring",
+        "monolithic dark ceiling grid featuring a single glaring circular surgical spotlight directly overhead",
+        "clear glass mug situated on the reflective chrome desk surface"
+      ],
+      "style_keywords": [
+        "dystopian corporate brutalism",
+        "70mm IMAX optical depth",
+        "clinical 5600K surgical lighting",
+        "deep obsidian shadows",
+        "photorealistic architectural chrome and tile"
+      ],
+      "prompt_block": "Vast dystopian corporate brutalist office interior, late night sterile air-conditioned calm with faint volumetric atmospheric haze, harsh top-down overhead surgical downlight at 5600K clinical white with soft 4500K pastel cyan point-source rim lighting, sleek reflective brushed chrome desk, polished slate-grey terrazzo floor tiles with sharp highlight roll-off, monolithic ceiling grid and cavernous obsidian background shadows, sterile oppressive corporate atmosphere."
+    }
+  },
+  "scenes": [
+    {
+      "scene_id": 1,
+      "duration_seconds": 7,
+      "story_beat": "Leo the lone employee (Subject) buries his chin in his palm (Verb) under a sterile surgical spotlight with volumetric haze (Atmosphere) at a sleek chrome desk (Location) with quiet resignation (Emotion).",
+      "emotion": "resigned",
+      "location_id": "corporate_office_desk",
+      "character_ids": [
+        "leo"
+      ],
+      "camera": {
+        "scene_id": 1,
+        "shot_type": "medium close-up",
+        "camera_angle": "eye-level",
+        "camera_movement": "static",
+        "lens": "85mm portrait prime lens",
+        "lighting": "Harsh overhead 5600K surgical downlight with volumetric haze casting sharp pool on chrome desk, soft 4500K pastel cyan rim lighting on Leo's jawline",
+        "composition": "Leo centered strictly within the central 60% vertical safe zone, chin in palm, surrounded by cavernous slate-grey negative space",
+        "focus": "Razor-thin depth of field locked in sharp focus on Leo's exhausted eyes and chin, background dark office falling into soft bokeh",
+        "motion_intensity": "low",
+        "motion_score": 0.3,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "medium close-up, static. Leo the lone employee (Subject) buries his chin in his palm (Verb) under a sterile surgical spotlight with volumetric haze (Atmosphere) at a sleek chrome desk (Location) with quiet resignation (Emotion). Leo (exhausted dystopian corporate employee) wearing Minimalist sterile slate-grey zip-up corporate jumpsuit with stiff. Setting: Monolithic Corporate Office Desk. Lighting: Harsh overhead 5600K surgical downlight with volumetric haze casting sharp pool on chrome desk, soft 4500K pastel cyan rim lighting on Leo's jawline. 85mm portrait prime lens, shallow depth of field, 9:16 vertical composition, Dystopian corporate thriller, sterile slate-grey and 5600K clinical cyan palette, harsh overhead surgical spotlight with volumetric haze, clean 70mm IMAX optical depth, photorealistic architectural materials.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 2,
+      "duration_seconds": 8,
+      "story_beat": "A pastel cyan hovering orb (Subject) emits a soft glow (Verb) through the oppressive overhead lighting (Atmosphere) in the vast, sterile office (Location) with an unsettling cheerfulness (Emotion).",
+      "emotion": "unsettling",
+      "location_id": "corporate_office_desk",
+      "character_ids": [
+        "unit_9"
+      ],
+      "camera": {
+        "scene_id": 2,
+        "shot_type": "medium shot",
+        "camera_angle": "low angle",
+        "camera_movement": "slow push-in",
+        "lens": "50mm standard prime lens",
+        "lighting": "Unit 9 emitting 4500K pastel cyan light haloed by oppressive 5600K surgical downlight and jade-green rim highlights through atmospheric haze",
+        "composition": "Spherical Unit 9 drone floating precisely in central 60% vertical safe zone with symmetrical corporate architecture receding into shadow",
+        "focus": "Critical sharp focus on Unit 9 optical eye lens, background office pillars completely diffused",
+        "motion_intensity": "low",
+        "motion_score": 0.45,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.35,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "medium shot, slow push-in. A pastel cyan hovering orb (Subject) emits a soft glow (Verb) through the oppressive overhead lighting (Atmosphere) in the vast, sterile office (Location) with an unsettling cheerfulness (Emotion). Unit 9 (hovering spherical corporate AI monitor drone) wearing No wearable garments; micro-etched sterile light-grey serial code. Setting: Monolithic Corporate Office Desk. Lighting: Unit 9 emitting 4500K pastel cyan light haloed by oppressive 5600K surgical downlight and jade-green rim highlights through atmospheric haze. 50mm standard prime lens, shallow depth of field, 9:16 vertical composition, Dystopian corporate thriller, sterile slate-grey and 5600K clinical cyan palette, harsh overhead surgical spotlight with volumetric haze, clean 70mm IMAX optical depth, photorealistic architectural materials.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 3,
+      "duration_seconds": 7,
+      "story_beat": "Leo's finger (Subject) slowly pushes a glass mug (Verb) over the edge of the chrome desk (Location) into the stark white light (Atmosphere) with deliberate defiance (Emotion).",
+      "emotion": "defiant",
+      "location_id": "corporate_office_desk",
+      "character_ids": [
+        "leo"
+      ],
+      "camera": {
+        "scene_id": 3,
+        "shot_type": "close-up",
+        "camera_angle": "low angle",
+        "camera_movement": "slow push-in",
+        "lens": "85mm portrait prime lens",
+        "lighting": "Stark white 5600K surgical beam pool illuminating the glass mug rim, accented by subtle jade-green rim along edge of chrome desk",
+        "composition": "Glass mug and finger aligned along central 60% vertical safe zone, chrome desk creating crisp horizontal reflective leading line",
+        "focus": "Pin-sharp focus on Leo's finger contact point and glass mug surface, thin depth of field isolating motion against dark background",
+        "motion_intensity": "low",
+        "motion_score": 0.45,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.35,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "close-up, slow push-in. Leo's finger (Subject) slowly pushes a glass mug (Verb) over the edge of the chrome desk (Location) into the stark white light (Atmosphere) with deliberate defiance (Emotion). Leo (exhausted dystopian corporate employee) wearing Minimalist sterile slate-grey zip-up corporate jumpsuit with stiff. Setting: Monolithic Corporate Office Desk. Lighting: Stark white 5600K surgical beam pool illuminating the glass mug rim, accented by subtle jade-green rim along edge of chrome desk. 85mm portrait prime lens, shallow depth of field, 9:16 vertical composition, Dystopian corporate thriller, sterile slate-grey and 5600K clinical cyan palette, harsh overhead surgical spotlight with volumetric haze, clean 70mm IMAX optical depth, photorealistic architectural materials.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 4,
+      "duration_seconds": 8,
+      "story_beat": "The pastel cyan orb (Subject) zooms its optic lens (Verb) onto the splashing coffee puddle (Location) under the harsh spotlight (Atmosphere) with mechanical approval (Emotion).",
+      "emotion": "approving",
+      "location_id": "corporate_office_desk",
+      "character_ids": [
+        "unit_9"
+      ],
+      "camera": {
+        "scene_id": 4,
+        "shot_type": "insert shot",
+        "camera_angle": "slightly high angle",
+        "camera_movement": "slow push-in",
+        "lens": "85mm portrait prime lens",
+        "lighting": "Geometric 5600K clinical downlight glistening off coffee liquid, sliced by Unit 9's 4500K cyan volumetric beam from above",
+        "composition": "Splashing coffee puddle centered in the vertical 9:16 central 60% safe zone, flanked by sterile chrome desk reflective surface",
+        "focus": "Ultra-sharp focal plane on liquid coffee ripples and splash droplets, soft falloff across surrounding desk surface",
+        "motion_intensity": "low",
+        "motion_score": 0.45,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.35,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "insert shot, slow push-in. The pastel cyan orb (Subject) zooms its optic lens (Verb) onto the splashing coffee puddle (Location) under the harsh spotlight (Atmosphere) with mechanical approval (Emotion). Unit 9 (hovering spherical corporate AI monitor drone) wearing No wearable garments; micro-etched sterile light-grey serial code. Setting: Monolithic Corporate Office Desk. Lighting: Geometric 5600K clinical downlight glistening off coffee liquid, sliced by Unit 9's 4500K cyan volumetric beam from above. 85mm portrait prime lens, shallow depth of field, 9:16 vertical composition, Dystopian corporate thriller, sterile slate-grey and 5600K clinical cyan palette, harsh overhead surgical spotlight with volumetric haze, clean 70mm IMAX optical depth, photorealistic architectural materials.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    }
+  ],
+  "audio_plan": null,
+  "project_dir": "/home/cyb3rfy/AI-Video/projects/the_clock_on_the_wall_re",
+  "references_dir": "/home/cyb3rfy/AI-Video/projects/the_clock_on_the_wall_re/references",
+  "storyboards_dir": "/home/cyb3rfy/AI-Video/projects/the_clock_on_the_wall_re/storyboards",
+  "clips_dir": "/home/cyb3rfy/AI-Video/projects/the_clock_on_the_wall_re/clips",
+  "audio_dir": "/home/cyb3rfy/AI-Video/projects/the_clock_on_the_wall_re/audio",
+  "output_dir": "/home/cyb3rfy/AI-Video/projects/the_clock_on_the_wall_re/output",
+  "final_reel_path": "",
+  "agents": {
+    "director": true,
+    "story_breakdown": true,
+    "character_bible": true,
+    "environment_bible": true,
+    "reference_images": false,
+    "cinematography": true,
+    "prompt_builder": true,
+    "video_generation": false,
+    "qc": false,
+    "audio": false,
+    "editor": false
+  }
+}

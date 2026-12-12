@@ -82,9 +82,9 @@ export interface ProjectListItem {
 }
 
 export interface SystemStatusInfo {
-  kaggle: string;
-  gpuModel: string;
-  tier: string;
+  videoProvider: string;
+  videoStatus: string;
+  videoModel: string;
   rea: string;
   ffmpeg: string;
   tts: string;
@@ -325,9 +325,9 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       const data = await res.json();
       set({
         systemStatus: {
-          kaggle: String(data?.kaggle_cloud_gpu?.status ?? 'Unknown'),
-          gpuModel: String(data?.kaggle_cloud_gpu?.gpu_model ?? ''),
-          tier: String(data?.kaggle_cloud_gpu?.tier ?? ''),
+          videoProvider: String(data?.video_provider?.provider ?? 'veo'),
+          videoStatus: String(data?.video_provider?.status ?? 'Unknown'),
+          videoModel: String(data?.video_provider?.model ?? ''),
           rea: String(data?.rea_engine ?? 'Unknown'),
           ffmpeg: String(data?.ffmpeg ?? ''),
           tts: String(data?.audio_tts ?? ''),
@@ -552,7 +552,7 @@ export function useDerivedStudioState(): DerivedStudioState {
     world: 'Standby for location parameters…',
     cinematographer: 'Awaiting world spatial geometries…',
     prompt_alchemist: 'Standby for 6DoF camera vectors…',
-    gpu: 'Tesla T4 cluster idle. Ready for dispatch.',
+    gpu: 'Paid video API ready. Add a provider key to dispatch.',
     auditor: 'Compliance rules loaded. Standing by.',
     editor: 'Master timeline engine ready.',
   };

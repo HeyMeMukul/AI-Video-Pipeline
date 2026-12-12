@@ -1,15 +1,19 @@
 """
 core/video_client.py
 ────────────────────
-Multi-backend video generation client with Kling AI multi-account support:
+Paid video generation client with Kling AI multi-account support.
 
-Backends (in priority order):
-  1. "kling" (Kling AI 1.5/2.0 — Dual Google Account free daily credits w/ auto-failover)
-  2. "huggingface" (100% FREE with HF_TOKEN — Stable Video Diffusion / CogVideoX)
-  3. "veo" (Google Veo 3.1 with GOOGLE_API_KEY)
-  4. "fal" (Ultra-cheap ~$0.01-$0.02/clip — LTX-Video, Wan 2.1)
-  5. "replicate" (Ultra-cheap ~$0.01/clip — LTX-Video, SVD)
-  6. "mock" (Offline / Dev mode fallback — Keyframe motion synthesis)
+Video generation REQUIRES a paid provider API key — there is intentionally
+no free tier. Free models produce poor clips and give false hope.
+Supported providers (pick one, add its key to .env):
+  1. "veo"   (Google Veo 3.1 with GOOGLE_API_KEY — best quality, RECOMMENDED)
+  2. "kling" (Kling AI — dual-account rotation w/ auto-failover)
+  3. "krea"  (Krea AI universal video API)
+  4. "fal"   (cheap ~$0.01-$0.02/clip — LTX-Video, Wan 2.1)
+  5. "replicate" (cheap ~$0.01/clip — LTX-Video, SVD)
+
+If no provider key is configured, generate() raises a clear error telling
+the user which key to add — it never silently produces a fake clip.
 """
 
 from __future__ import annotations
@@ -62,10 +66,26 @@ def _truncate_prompt(prompt: str, max_chars: int = 1900) -> str:
     return truncated.strip()
 
 
+class _MissingVideoKeyError(ValueError):
+    """Raised when a paid video provider has no API key configured."""
+
+
+# Shown to the user when NO paid video provider key is configured anywhere.
+NO_VIDEO_KEY_MESSAGE = (
+    "Video generation needs a paid API key — free models make poor clips, "
+    "so this project has no free video path by design. "
+    "Add ONE of these to .env (GOOGLE_API_KEY for Veo is recommended): "
+    "GOOGLE_API_KEY (Veo) | KLING_API_KEY_1 (Kling) | KREA_API_KEY (Krea) | "
+    "FAL_KEY (fal.ai) | REPLICATE_API_TOKEN (Replicate). "
+    "See .env.example → VIDEO GENERATION."
+)
+
+
 class VideoClient:
     """
-    Multi-provider Video Generation Client.
-    Supports Kling AI (2-account rotation), HuggingFace SVD, Google Veo, Fal, Replicate, and Mock.
+    Paid video generation client.
+    Supports Veo (Google), Kling AI (2-account rotation), Krea, Fal, Replicate.
+    Requires a provider API key — raises a clear error if none is configured.
     """
 
     def __init__(self, provider: Optional[str] = None, model: Optional[str] = None):
@@ -99,58 +119,54 @@ class VideoClient:
 
         print(f"[VideoClient] Requesting video ({self.provider}:{self.model}) -> {out_file.name}")
         try:
-            if self.provider == "kaggle":
-                return self._generate_kaggle(prompt, out_file, duration, negative_prompt, aspect)
+            if self.provider == "veo":
+                return self._generate_veo(prompt, out_file, duration, aspect, negative_prompt)
             elif self.provider == "kling":
                 return self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)
-            elif self.provider == "huggingface":
-                return self._generate_huggingface_free(prompt, out_file, duration, reference_image_path, aspect)
-            elif self.provider == "veo":
-                return self._generate_veo(prompt, out_file, duration, aspect, negative_prompt)
             elif self.provider == "krea":
                 return self._generate_krea(prompt, out_file, duration, aspect, reference_image_path, negative_prompt)
             elif self.provider == "fal":
                 return self._generate_fal(prompt, out_file, duration, aspect, reference_image_path)
             elif self.provider == "replicate":
                 return self._generate_replicate(prompt, out_file, duration, reference_image_path)
-            elif self.provider == "mock":
-                return self._mock_generate(out_file, prompt, duration, aspect, reference_image_path)
             else:
-                print(f"[VideoClient] Unknown provider '{self.provider}'. Trying Kling first.")
-                return self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)
+                raise ValueError(
+                    f"Unknown video provider '{self.provider}'. "
+                    "Set video.provider to one of: veo | kling | krea | fal | replicate."
+                )
+        except _MissingVideoKeyError:
+            raise
         except Exception as err:
             print(f"[VideoClient] Generation with {self.provider} failed: {err}")
-            # Dynamic Fallback Cascade: kling → krea → huggingface → veo → mock
-            if self.provider != "kling":
+            # Paid fallback cascade: kling → krea → veo → fal → replicate
+            # (skips the originally-tried provider; never falls back to free/mock)
+            for name, fn in (
+                ("kling", lambda: self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)),
+                ("krea", lambda: self._generate_krea(prompt, out_file, duration, aspect, reference_image_path, negative_prompt)),
+                ("veo", lambda: self._generate_veo(prompt, out_file, duration, aspect, negative_prompt)),
+                ("fal", lambda: self._generate_fal(prompt, out_file, duration, aspect, reference_image_path)),
+                ("replicate", lambda: self._generate_replicate(prompt, out_file, duration, reference_image_path)),
+            ):
+                if name == self.provider:
+                    continue
                 try:
-                    print("[VideoClient] Trying Kling AI as fallback…")
-                    return self._generate_kling(prompt, out_file, duration, aspect, reference_image_path)
-                except Exception as kling_err:
-                    print(f"[VideoClient] Kling fallback note: {kling_err}")
-            if self.provider != "krea":
-                try:
-                    print("[VideoClient] Trying Krea AI as fallback…")
-                    return self._generate_krea(prompt, out_file, duration, aspect, reference_image_path, negative_prompt)
-                except Exception as krea_err:
-                    print(f"[VideoClient] Krea fallback note: {krea_err}")
-            if self.provider != "huggingface":
-                try:
-                    print("[VideoClient] Trying HuggingFace as fallback…")
-                    return self._generate_huggingface_free(prompt, out_file, duration, reference_image_path, aspect)
-                except Exception as hf_err:
-                    print(f"[VideoClient] HuggingFace fallback note: {hf_err}")
-            if self.provider != "veo":
-                try:
-                    print("[VideoClient] Trying Veo as fallback…")
-                    return self._generate_veo(prompt, out_file, duration, aspect, negative_prompt)
-                except Exception as veo_err:
-                    print(f"[VideoClient] Veo fallback note: {veo_err}")
+                    print(f"[VideoClient] Trying {name} as fallback…")
+                    return fn()
+                except _MissingVideoKeyError:
+                    print(f"[VideoClient] {name}: no API key, skipping…")
+                    continue
+                except Exception as fb_err:
+                    print(f"[VideoClient] {name} fallback note: {str(fb_err)[:200]}")
+                    continue
 
-            print("[VideoClient] All external video APIs unavailable. Synthesizing cinematic shot from keyframe...")
-            return self._mock_generate(out_file, prompt, duration, aspect, reference_image_path)
+            raise RuntimeError(
+                "No working paid video provider. Add at least one video API key to .env "
+                "(GOOGLE_API_KEY for Veo is recommended — see .env.example → VIDEO GENERATION), "
+                f"then retry. Last error: {err}"
+            )
 
     # ─────────────────────────────────────────────────────────
-    # 1. Kling AI (Dual-Account Free Daily Credits w/ Auto-Failover)
+    # 1. Kling AI (dual-account auto-failover, paid API)
     # ─────────────────────────────────────────────────────────
 
     def _generate_kling(
@@ -163,16 +179,14 @@ class VideoClient:
     ) -> str:
         """
         Kling AI API integration with automatic 2-Account failover.
-        Supports both AccessKey/SecretKey (JWT auth) and direct API token.
-        Supports Image-to-Video (I2V) and Text-to-Video (T2V).
+        Paid API — supports Image-to-Video (I2V) and Text-to-Video (T2V).
         """
         _load_dotenv()
         accounts = self._get_kling_accounts()
 
         if not accounts:
-            raise ValueError(
-                "No Kling AI credentials configured. Please set KLING_ACCESS_KEY_1 / KLING_SECRET_KEY_1 "
-                "or KLING_API_KEY_1 in your .env file."
+            raise _MissingVideoKeyError(
+                "No Kling AI credentials configured. Set KLING_API_KEY_1 in .env."
             )
 
         # Clean prompt for Kling (declarative sentences, 80-150 words)
@@ -351,104 +365,7 @@ class VideoClient:
         raise TimeoutError(f"Kling task timed out after {max_polls * 8} seconds.")
 
     # ─────────────────────────────────────────────────────────
-    # 2. 100% FREE: HuggingFace Spaces (Stable Video Diffusion / CogVideoX)
-    # ─────────────────────────────────────────────────────────
-
-    def _generate_huggingface_free(
-        self,
-        prompt: str,
-        output_path: Path,
-        duration: int,
-        reference_image_path: Optional[str] = None,
-        aspect: str = "9:16",
-    ) -> str:
-        """
-        Generate true AI temporal diffusion video using Hugging Face ZeroGPU Spaces.
-        100% FREE with authenticated HF_TOKEN.
-        """
-        try:
-            from gradio_client import Client, handle_file  # type: ignore
-        except ImportError:
-            print("[VideoClient] gradio_client not installed. Falling back to mock.")
-            return self._mock_generate(output_path, prompt, duration, aspect, reference_image_path)
-
-        _load_dotenv()
-        hf_token = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_API_KEY")
-        width, height = (1080, 1920) if aspect == "9:16" else (1920, 1080)
-
-        ref_img = None
-        if reference_image_path and Path(reference_image_path).exists() and Path(reference_image_path).stat().st_size > 1000:
-            ref_img = str(reference_image_path)
-        else:
-            candidate = output_path.parent.parent / "storyboards" / f"{output_path.stem}_frame.png"
-            if candidate.exists() and candidate.stat().st_size > 1000:
-                ref_img = str(candidate)
-
-        space_name = self.model if "/" in self.model else "multimodalart/stable-video-diffusion"
-        print(f"[VideoClient] Connecting to free HuggingFace Space: {space_name}…")
-
-        try:
-            client = Client(space_name, token=hf_token)
-        except TypeError:
-            client = Client(space_name)
-
-        raw_video = None
-        if "stable-video-diffusion" in space_name.lower():
-            if not ref_img or not Path(ref_img).exists():
-                raise ValueError("SVD requires a reference keyframe image, but none was provided.")
-
-            print(f"[VideoClient] 🎬 Submitting SVD diffusion job: {Path(ref_img).name} -> {output_path.name}…")
-            result = client.predict(
-                image=handle_file(ref_img),
-                seed=42,
-                randomize_seed=True,
-                motion_bucket_id=127,
-                fps_id=6,
-                api_name="/video",
-            )
-            raw_video = result[0]["video"] if isinstance(result[0], dict) else result[0]
-        else:
-            print(f"[VideoClient] 🎬 Submitting CogVideoX job: {output_path.name}…")
-            result = client.predict(
-                prompt=prompt,
-                image_input=handle_file(ref_img) if ref_img else None,
-                video_input=None,
-                video_strength=0.8,
-                seed_value=-1,
-                scale_status=False,
-                rife_status=False,
-                api_name="/generate",
-            )
-            raw_video = result[1] if isinstance(result, (list, tuple)) and len(result) > 1 else result[0]
-            if isinstance(raw_video, dict):
-                raw_video = raw_video.get("video", str(raw_video))
-
-        if not raw_video or not Path(raw_video).exists():
-            raise RuntimeError(f"HuggingFace space did not return a valid video file: {raw_video}")
-
-        import subprocess
-        vf = (
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-            f"crop={width}:{height},"
-            f"fps=30"
-        )
-        cmd = [
-            "ffmpeg", "-y",
-            "-stream_loop", "-1",
-            "-i", str(raw_video),
-            "-vf", vf,
-            "-t", str(duration),
-            "-c:v", "libx264",
-            "-preset", "fast",
-            "-pix_fmt", "yuv420p",
-            str(output_path),
-        ]
-        subprocess.run(cmd, capture_output=True, check=True)
-        print(f"[VideoClient] ✅ Free AI Diffusion Video Saved: {output_path} ({duration}s @ {width}x{height})")
-        return str(output_path)
-
-    # ─────────────────────────────────────────────────────────
-    # 3. Google Veo 3.1 (FREE with GOOGLE_API_KEY on free tier)
+    # 2. Google Veo 3.1 (paid API — best quality, RECOMMENDED)
     # ─────────────────────────────────────────────────────────
 
     def _generate_veo(
@@ -466,7 +383,10 @@ class VideoClient:
         _load_dotenv()
         api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
         if not api_key:
-            raise ValueError("GOOGLE_API_KEY not found in environment.")
+            raise _MissingVideoKeyError(
+                "GOOGLE_API_KEY not found. Add it to .env to use Veo "
+                "(get one at https://aistudio.google.com/apikey)."
+            )
 
         client = google_genai.Client(api_key=api_key)
         veo_duration = max(5, min(8, duration))
@@ -474,9 +394,10 @@ class VideoClient:
         veo_aspect = aspect_ratio if aspect_ratio in ("9:16", "16:9", "1:1") else "9:16"
 
         veo_models = [
-            "veo-3.1-lite-generate-preview",
-            "veo-3.1-fast-generate-preview",
             "veo-3.1-generate-preview",
+            "veo-3.1-fast-generate-preview",
+            "veo-3-generate-preview",
+            "veo-2.0-generate-001",
         ]
         if "veo" in self.model:
             if self.model in veo_models:
@@ -535,7 +456,7 @@ class VideoClient:
         raise RuntimeError(f"All Veo model tiers failed. Last error: {last_err}")
 
     # ─────────────────────────────────────────────────────────
-    # 4. Ultra-Cheap (~$0.01): fal.ai
+    # 3. fal.ai (cheap paid — LTX-Video / Wan 2.1)
     # ─────────────────────────────────────────────────────────
 
     def _generate_fal(
@@ -550,7 +471,9 @@ class VideoClient:
         _load_dotenv()
         fal_key = os.getenv("FAL_KEY") or os.getenv("FAL_API_KEY")
         if not fal_key:
-            raise ValueError("FAL_KEY not found in environment.")
+            raise _MissingVideoKeyError(
+                "FAL_KEY not found. Add it to .env to use fal.ai (https://fal.ai)."
+            )
 
         try:
             import fal_client  # type: ignore
@@ -582,7 +505,7 @@ class VideoClient:
         return str(output_path)
 
     # ─────────────────────────────────────────────────────────
-    # 5. Ultra-Cheap (~$0.01): Replicate
+    # 4. Replicate (cheap paid — LTX-Video / SVD)
     # ─────────────────────────────────────────────────────────
 
     def _generate_replicate(
@@ -596,7 +519,9 @@ class VideoClient:
         _load_dotenv()
         rep_token = os.getenv("REPLICATE_API_TOKEN")
         if not rep_token:
-            raise ValueError("REPLICATE_API_TOKEN not found.")
+            raise _MissingVideoKeyError(
+                "REPLICATE_API_TOKEN not found. Add it to .env to use Replicate."
+            )
 
         try:
             import replicate  # type: ignore
@@ -639,9 +564,9 @@ class VideoClient:
         _load_dotenv()
         api_key = os.getenv("KREA_API_KEY") or os.getenv("KREA_API_TOKEN")
         if not api_key:
-            raise ValueError(
-                "KREA_API_KEY (or KREA_API_TOKEN) not found in environment. "
-                "Get your key from https://krea.ai/settings/api-tokens"
+            raise _MissingVideoKeyError(
+                "KREA_API_KEY not found. Add it to .env to use Krea AI "
+                "(https://krea.ai/settings/api-tokens)."
             )
 
         clean_prompt = _truncate_prompt(prompt, max_chars=1000)
@@ -739,103 +664,3 @@ class VideoClient:
                 print(f"[VideoClient] (Poll attempt {attempt + 1}/{max_polls}) waiting for Krea video render…")
 
         raise TimeoutError(f"Krea AI video generation timed out after {max_polls * 5} seconds.")
-
-    # ─────────────────────────────────────────────────────────
-    # 7. Mock Mode (Placeholder for offline development)
-    # ─────────────────────────────────────────────────────────
-
-    def _mock_generate(
-        self,
-        output_path: Path,
-        prompt: str,
-        duration: int = 7,
-        aspect: str = "9:16",
-        reference_image_path: Optional[str] = None,
-    ) -> str:
-        """Synthesize a cinematic shot using keyframe and FFmpeg motion."""
-        mp4_path = output_path.with_suffix(".mp4")
-        width, height = (1080, 1920) if aspect == "9:16" else (1920, 1080)
-
-        img_path = None
-        if reference_image_path and Path(reference_image_path).exists() and Path(reference_image_path).stat().st_size > 1000:
-            img_path = Path(reference_image_path)
-        else:
-            candidate = output_path.parent.parent / "storyboards" / f"{output_path.stem}_frame.png"
-            if candidate.exists() and candidate.stat().st_size > 1000:
-                img_path = candidate
-
-        import subprocess
-        if img_path and img_path.exists() and img_path.stat().st_size > 1000:
-            try:
-                total_frames = duration * 30
-                vf = (
-                    f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-                    f"crop={width}:{height},"
-                    f"zoompan=z='min(zoom+0.0012,1.20)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=30,"
-                    f"noise=alls=10:allf=t+u"
-                )
-                cmd = [
-                    "ffmpeg", "-y",
-                    "-loop", "1",
-                    "-i", str(img_path),
-                    "-vf", vf,
-                    "-t", str(duration),
-                    "-c:v", "libx264",
-                    "-preset", "fast",
-                    "-pix_fmt", "yuv420p",
-                    str(mp4_path),
-                ]
-                subprocess.run(cmd, capture_output=True, check=True)
-                print(f"[VideoClient] ✅ Cinematic Motion Clip Rendered: {mp4_path.name} ({duration}s)")
-                return str(mp4_path)
-            except Exception as e:
-                print(f"[VideoClient] FFmpeg motion render error: {e}")
-
-        try:
-            cmd = [
-                "ffmpeg", "-y",
-                "-f", "lavfi",
-                "-i", f"gradients=s={width}x{height}:c0=0x0a1420:c1=0x203040:d={duration}:r=30",
-                "-f", "lavfi",
-                "-i", "anullsrc=r=44100:cl=stereo",
-                "-t", str(duration),
-                "-c:v", "libx264",
-                "-pix_fmt", "yuv420p",
-                "-c:a", "aac",
-                "-shortest",
-                str(mp4_path),
-            ]
-            subprocess.run(cmd, capture_output=True, check=True)
-            return str(mp4_path)
-        except Exception:
-            placeholder = output_path.with_suffix(".txt")
-            placeholder.write_text(f"[MOCK VIDEO]\nPrompt: {prompt}\n", encoding="utf-8")
-            return str(placeholder)
-
-    def _generate_kaggle(
-        self,
-        prompt: str,
-        output_path: Path,
-        duration: int,
-        negative_prompt: str,
-        aspect: str = "9:16",
-    ) -> str:
-        """Generate a single clip via Kaggle cloud GPU."""
-        import shutil
-        from core.kaggle_client import KaggleVideoClient
-
-        k_client = KaggleVideoClient()
-        scene = {
-            "scene_id": 1,
-            "prompt": prompt,
-            "duration": duration,
-            "negative_prompt": negative_prompt,
-            "aspect_ratio": aspect,
-        }
-        clips = k_client.render_scenes([scene], output_path.parent)
-        if clips:
-            if Path(clips[0]).resolve() != output_path.resolve():
-                shutil.copy(clips[0], output_path)
-            return str(output_path)
-        raise RuntimeError("Kaggle rendering returned no clips.")
-

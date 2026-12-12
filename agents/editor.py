@@ -298,7 +298,7 @@ class EditorAgent:
         has_vo = bool(state.audio_plan and state.audio_plan.voiceover_path and Path(state.audio_plan.voiceover_path).exists())
         total_duration = max(20.0, sum(s.duration_seconds for s in state.scenes if s.duration_seconds))
 
-        # 1. If we have AI-generated SFX from Kaggle
+        # 1. If we have per-scene AI Foley WAVs (from a paid provider flow)
         if sfx_files:
             sfx_list_path = audio_dir / "sfx_concat.txt"
             sfx_list_path.write_text("\n".join(f"file '{f.resolve()}'" for f in sfx_files), encoding="utf-8")

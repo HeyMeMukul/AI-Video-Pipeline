@@ -57,12 +57,14 @@ llm:
       huggingface: "mistralai/Mistral-7B-Instruct-v0.3"
 
 # ─────────────────────────────────────────────
-# Video Generation
+# Video Generation — PAID ONLY (no free tier by design)
+# Free models make poor clips. Add a provider key to .env.
+# Recommended: GOOGLE_API_KEY (Veo — same key as the LLM).
 # ─────────────────────────────────────────────
 video:
-  # Provider priority: kaggle | kling | krea | huggingface | veo | fal | replicate
-  provider: kaggle                      # kaggle | kling | krea | huggingface | veo | fal | replicate
-  model: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers" # Wan 2.1 (1.3B) Flow-Matching DiT
+  # Provider: veo | kling | krea | fal | replicate
+  provider: veo                        # Veo 3.1 — best quality
+  model: "veo-3.1-generate-preview"       # Veo 3.1 — Lite tier first if visible on key
   default_duration_seconds: 5
   default_aspect_ratio: "9:16"
   fps: 30
@@ -71,21 +73,19 @@ video:
   # ── Model Router — picks cheapest that meets quality bar ──
   # Each scene type routes to a different model
   model_router:
-    establishing:    "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
-    character_wide:  "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
-    character_close: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
-    i2v_available:   "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
-    free_first:      "Wan-AI/Wan2.1-T2V-1.3B-Diffusers"
+    establishing:    "veo-3.1-generate-preview"
+    character_wide:  "veo-3.1-generate-preview"
+    character_close: "veo-3.1-generate-preview"
+    i2v_available:   "veo-3.1-generate-preview"
+    free_first:      "veo-3.1-generate-preview"
 
-  # ── Fallback chain ──────────────────────────────────────
+  # ── Fallback chain (paid providers only) ───────────────────
   fallback_order:
-    - kaggle      # Kaggle Cloud GPU (Wan 2.1 + Optical Flow + Lanczos 1080p)
-    - kling       # Kling AI API (2-account auto-rotation)
-    - krea        # Krea AI API
-    - huggingface # HuggingFace Spaces (SVD/CogVideoX)
-    - veo         # Google Veo
-    - fal         # fal.ai
-    - replicate   # replicate.com
+    - veo         # Google Veo 3.1 — best quality (GOOGLE_API_KEY)
+    - kling       # Kling AI API (KLING_API_KEY_1)
+    - krea        # Krea AI API (KREA_API_KEY)
+    - fal         # fal.ai (FAL_KEY)
+    - replicate   # replicate.com (REPLICATE_API_TOKEN)
 
 # ─────────────────────────────────────────────
 # Image Generation (reference frames)

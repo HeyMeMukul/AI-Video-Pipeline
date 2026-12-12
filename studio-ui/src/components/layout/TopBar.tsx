@@ -48,7 +48,7 @@ export const TopBar: React.FC = () => {
   })();
 
   const statusTip = systemStatus
-    ? `Render farm · ${systemStatus.kaggle} (${systemStatus.gpuModel})\nKnowledge · ${systemStatus.rea}\nMedia · ${systemStatus.ffmpeg}\nVoice · ${systemStatus.tts}`
+    ? `Video · ${systemStatus.videoProvider} (${systemStatus.videoStatus})\nKnowledge · ${systemStatus.rea}\nMedia · ${systemStatus.ffmpeg}\nVoice · ${systemStatus.tts}`
     : 'Probing studio engine…';
 
   return (

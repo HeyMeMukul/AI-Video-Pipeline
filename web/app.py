@@ -11,7 +11,6 @@ import asyncio
 import io
 import json
 import os
-import subprocess
 import sys
 import threading
 import time
@@ -179,20 +178,24 @@ async def create_project(req: CreateProjectRequest):
 
 @app.get("/api/system/status")
 def system_status():
-    """Get status of Kaggle Cloud GPU, REA, and active background tasks."""
-    # Check Kaggle status
-    kaggle_status = "Disconnected"
+    """Get status of the configured video provider, REA, and background tasks."""
+    from core.video_client import VideoClient
+
+    # Report which paid video provider is configured (never probes the cloud)
+    video_status = "No API key"
+    video_model = ""
     try:
-        res = subprocess.run(["kaggle", "kernels", "status", "cyb3rfy/ai-film-video-renderer"], capture_output=True, text=True, timeout=5)
-        if res.returncode == 0:
-            # Kaggle CLI prints upgrade warnings to stdout — keep only the status line
-            lines = [ln.strip() for ln in (res.stdout or "").splitlines()
-                     if ln.strip() and not ln.strip().lower().startswith("warning")]
-            status_line = lines[-1] if lines else ""
-            if '"' in status_line:
-                kaggle_status = status_line.split('"')[1]
-            elif status_line:
-                kaggle_status = status_line[-48:]
+        vc = VideoClient()
+        video_model = vc.model or ""
+        import os as _os
+        has_key = any([
+            _os.getenv("GOOGLE_API_KEY") or _os.getenv("GEMINI_API_KEY"),
+            _os.getenv("KLING_API_KEY_1"),
+            _os.getenv("KREA_API_KEY") or _os.getenv("KREA_API_TOKEN"),
+            _os.getenv("FAL_KEY") or _os.getenv("FAL_API_KEY"),
+            _os.getenv("REPLICATE_API_TOKEN"),
+        ])
+        video_status = "Key configured" if has_key else "No API key — add one to .env"
     except Exception:
         pass
 
@@ -209,10 +212,10 @@ def system_status():
         pass
 
     return {
-        "kaggle_cloud_gpu": {
-            "status": kaggle_status,
-            "gpu_model": "NVIDIA Tesla T4 (16GB VRAM)",
-            "tier": "Free Enterprise Tier (30 hrs/week)",
+        "video_provider": {
+            "status": video_status,
+            "provider": getattr(vc, "provider", "veo") if "vc" in dir() else "veo",
+            "model": video_model,
         },
         "rea_engine": rea_status,
         "ffmpeg": "Hardware accelerated libavformat/libass ready",
@@ -331,8 +334,8 @@ async def run_all(name: str):
             ("character_bible", "character", "🎭 Character Stylist Maya Lin", "world", "World Architect: Build spatial sets, materials, and atmospheric depth planes."),
             ("environment_bible", "world", "🏛️ World Architect Dorian Cruz", "cinematographer", "Cinematographer: Compute 6DoF camera trajectories and prime lens selections."),
             ("cinematography", "cinematographer", "🎥 Chief Cinematographer Cassian Ray", "prompt_alchemist", "Prompt Alchemist: Synthesize 9-layer multimodal DiT prompts with embedded audio."),
-            ("prompt_builder", "prompt_alchemist", "✍️ Prompt Alchemist Nova Drake", "gpu", "GPU Engine: Dispatch multimodal prompts to Krea AI / DiT temporal diffusion cluster."),
-            ("video", "gpu", "⚡ Cloud GPU Operator (Krea AI / Tesla T4)", "auditor", "Auditor: Audit rendered clips against 100-point stability and prompt conformity rubric."),
+            ("prompt_builder", "prompt_alchemist", "✍️ Prompt Alchemist Nova Drake", "gpu", "Render API: Dispatch scene prompts to the configured paid video provider."),
+            ("video", "gpu", "⚡ Render API Operator (Veo / Kling / Krea)", "auditor", "Auditor: Audit rendered clips against 100-point stability and prompt conformity rubric."),
             ("qc", "auditor", "🔍 Compliance Auditor Vesper", "editor", "Finishing Editor: All clips passed audit. Assemble timeline, burn subtitles, and export master reel."),
             ("editor", "editor", "✂️ Finishing Editor Julian Cole", None, "Master Reel and Timeline Studio package successfully conformed."),
         ]
@@ -443,7 +446,7 @@ async def run_all(name: str):
             if not pipeline_failed and has_final_reel:
                 loop.run_until_complete(broadcast_msg("editor", "stage.completed", "🎉 Studio production run complete! Master Reel ready in Screening Room.", {"status": "success"}))
             else:
-                loop.run_until_complete(broadcast_msg("editor", "stage.failed", "⚠️ Video generation did not produce clips. Check Kaggle GPU logs or provider quota.", {"status": "failed"}))
+                loop.run_until_complete(broadcast_msg("editor", "stage.failed", "⚠️ Video generation did not produce clips. Check your video provider key and quota (.env → VIDEO GENERATION).", {"status": "failed"}))
         except Exception as e:
             loop.run_until_complete(broadcast_msg("director", "fatal_error", f"Fatal studio pipeline error: {e}", {"error": str(e)}))
         finally:

@@ -105,12 +105,12 @@ export const RenderQCView: React.FC = () => {
           <SectionHeader
             kicker="Render and QC · idle"
             title="Render Deck"
-            sub="Clips and auditor scores land here once the pipeline reaches the render farm."
+            sub="Clips and auditor scores land here once the pipeline reaches the video stage."
           />
           <EmptyState
             icon={<Clapperboard className="w-5 h-5" />}
-            title="Nothing on the render farm yet"
-            body="Load a production from the vault, or pitch a new film to dispatch the GPU engine."
+            title="No clips yet"
+            body="Load a production from the vault, or pitch a new film — then dispatch the video stage with a provider key."
           />
         </div>
       </div>
@@ -120,14 +120,12 @@ export const RenderQCView: React.FC = () => {
   const scene = project.scenes.find((s) => s.sceneId === selectedSceneId) || project.scenes[0];
   const qc = scene.qc ?? { anatomicalStability: 0, cameraStability: 0, opticalClarity: 0, promptConformity: 0, characterConsistency: 0, overallScore: 0, passed: false, issues: [], flaggedTimestamps: [] };
   const statusTip = systemStatus
-    ? `Render farm · ${systemStatus.kaggle} (${systemStatus.gpuModel})\nKnowledge · ${systemStatus.rea}\nMedia · ${systemStatus.ffmpeg}\nVoice · ${systemStatus.tts}`
+    ? `Video · ${systemStatus.videoProvider} (${systemStatus.videoStatus})\nKnowledge · ${systemStatus.rea}\nMedia · ${systemStatus.ffmpeg}\nVoice · ${systemStatus.tts}`
     : 'Probing studio engine…';
-  const shortFarm = !systemStatus?.kaggle ? 'probing…'
-    : /ERROR/i.test(systemStatus.kaggle) ? 'error'
-    : /RUNNING/i.test(systemStatus.kaggle) ? 'rendering'
-    : /QUEU|PEND/i.test(systemStatus.kaggle) ? 'queued'
-    : /COMPLETE|SUCCESS/i.test(systemStatus.kaggle) ? 'idle'
-    : systemStatus.kaggle.length > 24 ? `${systemStatus.kaggle.slice(0, 24)}…` : systemStatus.kaggle;
+  const providerLabel = systemStatus
+    ? `${systemStatus.videoProvider} · ${systemStatus.videoStatus}`
+    : 'probing…';
+  const shortFarm = providerLabel.length > 26 ? `${providerLabel.slice(0, 26)}…` : providerLabel;
 
   const handleRedispatch = async () => {
     setDispatching(true);
@@ -147,11 +145,11 @@ export const RenderQCView: React.FC = () => {
           <SectionHeader
             kicker={`Render and QC · scene ${scene.sceneId} of ${project.scenes.length}`}
             title="Render Deck"
-            sub="Farm telemetry on the left of every card, Auditor Vesper's 100-point verdict on the right."
+            sub="Clip status on the left of every card, Auditor Vesper's 100-point verdict on the right."
           />
           <div className="flex items-center gap-2 surface-card px-3 py-2 timecode text-[12px] shrink-0 max-w-[300px]" title={statusTip}>
             <span className={cn('w-2 h-2 rounded-full', systemStatus ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400 animate-pulse')} />
-            <span className="text-cinema-mist truncate">{systemStatus?.gpuModel || 'Render farm'}</span>
+            <span className="text-cinema-mist truncate">{systemStatus?.videoProvider || 'Video'}</span>
             <span className="text-cinema-faint shrink-0">·</span>
             <span className="text-cinema-gold truncate">{shortFarm}</span>
           </div>
