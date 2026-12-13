@@ -440,6 +440,37 @@ class TestVideoClientAndGenerator:
         assert tmp_project.agents.video_generation is False
 
 
+class TestSystemKeysEndpoint:
+    """Verify /api/system/keys masks secrets and updates .env safely."""
+
+    def test_get_and_post_keys_masked(self, tmp_path, monkeypatch):
+        from fastapi.testclient import TestClient
+        import web.app as web_app
+
+        temp_env = tmp_path / ".env"
+        temp_env.write_text("# test env\nKREA_API_KEY=krea_super_secret_9876\n", encoding="utf-8")
+        monkeypatch.setattr(web_app, "ENV_FILE", temp_env)
+        monkeypatch.setenv("KREA_API_KEY", "krea_super_secret_9876")
+        monkeypatch.delenv("FAL_KEY", raising=False)
+
+        client = TestClient(web_app.app)
+
+        res = client.get("/api/system/keys")
+        assert res.status_code == 200
+        by_var = {k["env_var"]: k for k in res.json()["keys"]}
+        assert by_var["KREA_API_KEY"]["configured"] is True
+        assert "krea_super_secret_9876" not in json.dumps(res.json())
+        assert by_var["KREA_API_KEY"]["masked"].endswith("9876")
+
+        post_res = client.post("/api/system/keys", json={"keys": {"FAL_KEY": "fal_test_key_4321"}})
+        assert post_res.status_code == 200
+        assert "fal_test_key_4321" not in json.dumps(post_res.json())
+        assert "FAL_KEY=fal_test_key_4321" in temp_env.read_text(encoding="utf-8")
+
+        bad_res = client.post("/api/system/keys", json={"keys": {"UNSAFE_VAR": "123"}})
+        assert bad_res.status_code == 400
+
+
 # Allow running directly
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

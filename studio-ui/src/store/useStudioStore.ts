@@ -41,6 +41,8 @@ interface StudioState {
   activeProjectName: string | null;
   systemStatus: SystemStatusInfo | null;
   statusLoading: boolean;
+  demoMode: boolean;
+  apiKeysModalOpen: boolean;
 
   // Actions
   setActiveView: (view: StudioView) => void;
@@ -48,6 +50,7 @@ interface StudioState {
   setSelectedSceneId: (sceneId: number) => void;
   setConsoleOpen: (open: boolean) => void;
   setCommandPaletteOpen: (open: boolean) => void;
+  setApiKeysModalOpen: (open: boolean) => void;
   setConsoleFilter: (key: 'agent' | 'severity' | 'search', value: string) => void;
   
   // Playback & Event controls
@@ -140,12 +143,15 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   activeProjectName: null,
   systemStatus: null,
   statusLoading: false,
+  demoMode: false,
+  apiKeysModalOpen: false,
 
   setActiveView: (view) => set({ activeView: view }),
   setSelectedAgent: (agent) => set({ selectedAgent: agent }),
   setSelectedSceneId: (sceneId) => set({ selectedSceneId: sceneId }),
   setConsoleOpen: (open) => set({ consoleOpen: open }),
   setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
+  setApiKeysModalOpen: (open) => set({ apiKeysModalOpen: open }),
   setConsoleFilter: (key, value) =>
     set((state) => ({
       consoleFilters: { ...state.consoleFilters, [key]: value },
@@ -227,6 +233,29 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       activeProjectName: safeName,
     });
 
+    if (get().demoMode) {
+      set({
+        events: [
+          kickoffEvent,
+          {
+            id: `demo-stop-${Date.now()}`,
+            ts: Date.now() / 1000 + 0.01,
+            project_id: safeName,
+            type: 'stage.failed',
+            agent: 'director',
+            payload: {
+              status: 'failed',
+              error: 'Static GitHub Pages Preview — run `python3 scripts/agy.py serve --port 8002` locally with your .env keys to run live agents.',
+            },
+            message: 'Static GitHub Pages Preview — clone and run locally (`agy.py serve`) to execute live LLM & video stages.',
+            severity: 'error',
+          },
+        ],
+        isPlaying: false,
+      });
+      return;
+    }
+
     // Create project and trigger autonomous pipeline on the live backend
     fetch('/api/projects', {
       method: 'POST',
@@ -279,23 +308,57 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     });
   },
 
-  // ── Live backend: project library ──────────────────────────
+  // ── Live backend: project library (with static GitHub Pages showcase fallback) ──
   fetchProjects: async () => {
     set({ projectsLoading: true });
     try {
       const res = await fetch('/api/projects');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      set({ projects: Array.isArray(data.projects) ? data.projects : [], projectsLoading: false });
-    } catch (err) {
-      console.warn('[CineStorm] Project library unreachable:', err);
-      set({ projectsLoading: false });
+      set({
+        projects: Array.isArray(data.projects) ? data.projects : [],
+        projectsLoading: false,
+        demoMode: false,
+      });
+    } catch {
+      try {
+        const demoRes = await fetch('./showcase/projects.json');
+        if (!demoRes.ok) throw new Error('No showcase bundle');
+        const demoData = await demoRes.json();
+        const showcaseList: ProjectListItem[] = Array.isArray(demoData.projects) ? demoData.projects : [];
+        set({
+          projects: showcaseList,
+          projectsLoading: false,
+          demoMode: true,
+          systemStatus: {
+            videoProvider: 'veo (static preview)',
+            videoStatus: 'Run locally with .env keys',
+            videoModel: 'gemini-omni-1.2-flash',
+            rea: 'Available in local CLI/server',
+            ffmpeg: 'Available in local CLI/server',
+            tts: 'Edge-TTS (local)',
+          },
+        });
+        if (!get().activeProjectName && showcaseList.length > 0) {
+          await get().loadProject(showcaseList[0].project_name);
+          if (get().activeView === 'pitch') {
+            set({ activeView: 'floor' });
+          }
+        }
+      } catch (err) {
+        console.warn('[CineStorm] Project library unreachable:', err);
+        set({ projectsLoading: false });
+      }
     }
   },
 
   loadProject: async (name: string) => {
     try {
-      const res = await fetch(`/api/project/${encodeURIComponent(name)}`);
+      const url = get().demoMode
+        ? `./showcase/${encodeURIComponent(name)}.json`
+        : `/api/project/${encodeURIComponent(name)}`;
+      const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const mapped = mapBackendProject(data);
@@ -350,10 +413,12 @@ export const useStudioStore = create<StudioState>((set, get) => ({
 
   // ── Live backend: engine status ────────────────────────────
   fetchSystemStatus: async () => {
+    if (get().demoMode) return;
     set({ statusLoading: true });
     try {
       const res = await fetch('/api/system/status');
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       set({
         systemStatus: {
@@ -404,6 +469,22 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       severity: 'info',
     };
     get().addEvent(evt);
+    if (get().demoMode) {
+      get().addEvent({
+        id: `demo-stage-${Date.now()}`,
+        ts: Date.now() / 1000 + 0.01,
+        project_id: name,
+        type: 'stage.failed',
+        agent,
+        payload: {
+          status: 'failed',
+          error: 'Static GitHub Pages Preview — run `python3 scripts/agy.py serve --port 8002` locally with your .env keys to dispatch stages.',
+        },
+        message: 'Static GitHub Pages Preview — stage dispatch requires running the local Python backend.',
+        severity: 'error',
+      });
+      return;
+    }
     try {
       await fetch(`/api/project/${encodeURIComponent(name)}/run-stage`, {
         method: 'POST',

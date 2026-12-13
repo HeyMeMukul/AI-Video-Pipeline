@@ -50,6 +50,7 @@ const AspectCard: React.FC<{
 export const PitchRoom: React.FC = () => {
   const project = useStudioStore((s) => s.project);
   const startProduction = useStudioStore((s) => s.startProduction);
+  const demoMode = useStudioStore((s) => s.demoMode);
 
   const [story, setStory] = useState(project.story);
   const [selectedStyles, setSelectedStyles] = useState<string[]>(
@@ -92,6 +93,14 @@ export const PitchRoom: React.FC = () => {
             title="Directorial Vision Lock"
             sub="Write your narrative premise, lock the visual DNA, and roll cameras. Tone and avoid-tags travel with the brief into the Director."
           />
+
+          {demoMode && (
+            <div className="p-3.5 rounded-xl bg-cinema-gold/10 border border-cinema-gold/30 text-[13px] text-cinema-mist">
+              <span className="font-semibold text-cinema-gold">Static Showcase Preview:</span>{' '}
+              Browse all rooms using the production switcher in the top bar. To run live LLM &amp; paid video generation, run{' '}
+              <code className="text-cinema-gold font-mono">python3 scripts/agy.py serve --port 8002</code> locally.
+            </div>
+          )}
 
           {/* 1. Story */}
           <div className="space-y-2">

@@ -119,13 +119,38 @@ One backend, one floor:
 
 ```bash
 # Backend (FastAPI + WebSocket telemetry + serves the built UI)
-python3 scripts/agy.py serve --host 0.0.0.0 --port 8000
-# → http://localhost:8000   ·   ws://localhost:8000/ws
+python3 scripts/agy.py serve --host 0.0.0.0 --port 8002
+# → http://localhost:8002   ·   ws://localhost:8002/ws
 
 # Frontend dev mode (React + Tailwind + Zustand + Framer Motion)
 cd studio-ui && npm install && npm run dev
-# → http://localhost:5173 (proxies /api + /ws to the backend)
+# → http://localhost:3001 (proxies /api + /ws to :8002)
 ```
+
+> 🔑 **In-UI API Keys:** Click **API Keys** in the top bar (or on the Render Deck error banner) to configure `KLING_API_KEY_1`, `KREA_API_KEY`, `GOOGLE_API_KEY`, `FAL_KEY`, `REPLICATE_API_TOKEN`, or LLM keys directly from the browser. Keys are masked in the UI, saved only to your local gitignored `.env`, and activated immediately without restarting the server.
+
+> 🌐 **GitHub Pages Static Showcase:** You can host the React Studio UI on GitHub Pages via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (**Repo Settings → Pages → Source: GitHub Actions**). When opened without a local Python backend, the UI automatically enters **Showcase Mode** (`./showcase/`), letting visitors explore the Studio Floor, Dossiers, Scene Board, Prompt Lab, Idea Journey, and Render Deck interactively (live LLM & paid video generation require running `agy.py serve` locally).
+
+### Studio UI Screenshots
+
+| Studio Floor (9-Agent War Table) | Pitch Room & Directorial Lock |
+|---|---|
+| ![Studio Floor](docs/screenshots/studio-floor.png) | ![Pitch Room](docs/screenshots/pitch-room.png) |
+
+| Scene Board (SVALE + Clips) | Render & QC Deck (100-pt Rubric) |
+|---|---|
+| ![Scene Board](docs/screenshots/scene-board.png) | ![Render & QC Deck](docs/screenshots/render-qc.png) |
+
+| Dossiers (Character & World Bibles) | Prompt Lab (6DoF Camera & Stack) |
+|---|---|
+| ![Dossiers](docs/screenshots/dossiers.png) | ![Prompt Lab](docs/screenshots/prompt-lab.png) |
+
+<details>
+<summary>🔑 Provider API Keys Modal (masked local .env editor)</summary>
+
+![Provider API Keys](docs/screenshots/api-keys.png)
+
+</details>
 
 **The 8 rooms:**
 
@@ -135,12 +160,12 @@ cd studio-ui && npm install && npm run dev
 | 2 | Studio Floor | Live war-table: agent seats, handoff arcs, artifact shelf, floor chat, transport |
 | 3 | Idea Journey | Data-driven lineage — execution graph, audit trail, per-scene narrative/optics/QC |
 | 4 | Dossiers | Locked Character / Environment bibles + Director vision lock |
-| 5 | Scene Board | SVALE shot cards with overview / camera / prompt / QC tabs |
+| 5 | Scene Board | SVALE shot cards with overview / camera / prompt / QC tabs + inline clip playback |
 | 6 | Prompt Lab | Layer-by-layer prompt assembly with copy + camera visualizer |
 | 7 | Render Deck | Batch status, 100-pt auditor rubric, generation viewport, one-click re-render dispatch |
 | 8 | Screening Room | Master reel player (mute, seek, fullscreen, filmstrip) + conform downloads |
 
-**Live wiring:** project vault (`GET /api/projects`), full project load (`GET /api/project/{name}`), engine status (`GET /api/system/status`), single-stage dispatch (`POST /api/project/{name}/run-stage`), full run (`POST …/run-all`), media streaming (`GET /api/media/…`), realtime events (`WS /ws`). Keyboard: `1–8` rooms · `Space` play · `J/K` step · `` ` `` console · `Ctrl/⌘-K` palette.
+**Live wiring:** project vault (`GET /api/projects`), full project load (`GET /api/project/{name}`), engine status (`GET /api/system/status`), masked `.env` key manager (`GET/POST /api/system/keys`), single-stage dispatch (`POST /api/project/{name}/run-stage`), full run (`POST …/run-all`), media streaming (`GET /api/media/…`), realtime events (`WS /ws`). Keyboard: `1–8` rooms · `Space` play · `J/K` step · `` ` `` console · `Ctrl/⌘-K` palette.
 
 ---
 

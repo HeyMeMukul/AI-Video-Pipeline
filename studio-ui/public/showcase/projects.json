@@ -1,0 +1,30 @@
+{
+  "projects": [
+    {
+      "project_id": "92540a57",
+      "project_name": "paid_path_probe",
+      "duration": 30,
+      "platform": "cinematic",
+      "aspect_ratio": "16:9",
+      "style": "Cinematic Realism",
+      "tone": "moody, hopeful",
+      "scene_count": 4,
+      "has_final_reel": false,
+      "final_reel_path": "",
+      "updated_at": "2026-12-12T19:24:36.466038+00:00"
+    },
+    {
+      "project_id": "b0684180",
+      "project_name": "marvel_legacy_intro",
+      "duration": 30,
+      "platform": "cinematic",
+      "aspect_ratio": "16:9",
+      "style": "Marvel-inspired stylized comic animation, dynamic 3D cel-shaded action, halftone textures, anamorphic lens flares",
+      "tone": "epic, heroic, high-velocity",
+      "scene_count": 4,
+      "has_final_reel": false,
+      "final_reel_path": "",
+      "updated_at": "2026-10-20T06:25:05.231316+00:00"
+    }
+  ]
+}

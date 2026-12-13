@@ -1,0 +1,291 @@
+{
+  "project_id": "92540a57",
+  "project_name": "paid_path_probe",
+  "created_at": "2026-12-12T19:22:03.403314+00:00",
+  "updated_at": "2026-12-12T19:24:36.466038+00:00",
+  "story": "A lone lighthouse keeper lights an ancient brass lamp as fog rolls over black cliffs.",
+  "target_duration_seconds": 30,
+  "platform": "cinematic",
+  "aspect_ratio": "16:9",
+  "style": "Cinematic Realism",
+  "tone": "moody, hopeful",
+  "director_notes": {
+    "visual_style": "Cinematic coastal realism rendered with subtle 35mm film grain and gentle halation around warm point sources. The color space establishes a stark split-tone harmony between cool abyssal slate-blues and rich, glowing amber-gold. Midtones remain soft and atmospheric with lifted, foggy shadow detail and desaturated, tactile environmental textures.",
+    "camera_style": "The Quiet Observer camera philosophy utilizing locked-off tripod compositions and ultra-slow, linear push-ins at eye level. Optical selection is restricted to 35mm for environmental scale on black basalt cliffs and 85mm shallow-depth framing for tactile character moments. Whip pans, rapid zooms, and erratic handheld camera shakes are strictly forbidden.",
+    "lighting": "Motivated dual-source illumination balancing cold 5600K oceanic twilight with a vibrant 2200K amber flame radiating from the brass lantern wick. Heavy volumetric sea fog and moisture particles catch and scatter directional lantern beams, producing soft-edged falloff and deep, breathable shadows.",
+    "editing": "Contemplative, meditative pacing structured around five deliberate setups averaging 5 to 6 seconds per scene across the 30-second duration. Rhythmic, invisible straight cuts aligned with dynamic sound cues, deliberately lingering to let the visual atmosphere breathe.",
+    "music": "56 BPM, melancholic transitioning into quiet reverence, solitary acoustic cello and felt upright piano layered over low warm analog synthesizer drones, sparse tactile texture swelling gracefully as the wick catches flame.",
+    "style_lock": "Cinematic coastal drama, slate-grey and 2200K warm amber palette, motivated lantern glow through dense rolling sea fog, 35mm fine grain on anamorphic lenses, photorealistic tactile textures.",
+    "avoid": [
+      "fast chaotic camera whip pans or erratic handheld shake",
+      "bright saturated cartoon colors or digital neon grading",
+      "morphing human anatomy, distorted hands, or extra fingers",
+      "text overlays, subtitles, logos, or burned-in watermarks",
+      "rapid action cuts, acrobatic movements, or frantic pacing",
+      "sudden shifting of clothing designs or changing lantern shapes",
+      "blown-out clipped highlights and noisy crushed black levels",
+      "unprompted additional background characters in frame",
+      "unwanted additional characters appearing in frame"
+    ]
+  },
+  "characters": {
+    "lighthouse_keeper": {
+      "character_id": "lighthouse_keeper",
+      "name": "Elias",
+      "type": "weathered elderly maritime lighthouse keeper",
+      "body": "Broad-shouldered gaunt build, weathered frame with heavy stooped shoulders, thick calloused hands with blunt scarred fingers, long deliberate strides from decades climbing spiral stone steps",
+      "height": "tall slightly stooped (approx 6'1\")",
+      "face": "Deeply creased wind-burned leathery skin with warm undertones, steely pale-grey eyes with deep crow's-feet, prominent crooked bridge nose, full untrimmed salt-and-pepper beard frosted with dried sea-spray white",
+      "clothing_or_accessories": "Heavy dark charcoal-grey oiled wool peacoat with tarnished brass anchor buttons, thick faded navy-blue ribbed turtleneck fisherman sweater, dark slate-grey waxed canvas trousers, knee-high grease-buffed black rubber sea boots, brass pocket-watch chain hooked to front buttonhole",
+      "personality": "deliberate and expressive",
+      "visual_keywords": [
+        "elderly lighthouse keeper Elias",
+        "charcoal oiled wool peacoat",
+        "thick salt-and-pepper beard",
+        "pale-grey eyes leathery skin",
+        "knee-high black sea boots",
+        "stoic hunched maritime silhouette"
+      ],
+      "negative_constraints": [
+        "no modern synthetic or bright-colored rainwear",
+        "no clean shaven or youthful face",
+        "no energetic agile running postures",
+        "no glasses or contemporary accessories",
+        "no changing beard length or hair color between shots",
+        "no changing appearance of Elias",
+        "no extra limbs or floating anatomy",
+        "no distorted facial features"
+      ],
+      "prompt_block": "same weathered elderly maritime lighthouse keeper named Elias, tall slightly stooped broad-shouldered gaunt frame with thick calloused hands, deeply creased wind-burned leathery skin with steely pale-grey eyes and a full untrimmed salt-and-pepper beard, wearing a heavy dark charcoal-grey oiled wool peacoat with tarnished brass buttons over a navy turtleneck sweater and dark canvas trousers tucked into black rubber sea boots, coarse damp wool with salt-crust weathering and distressed rubber textures, stoic deliberate forward-hunched stance under atmospheric coastal fog."
+    }
+  },
+  "locations": {
+    "black_basalt_cliffs": {
+      "location_id": "black_basalt_cliffs",
+      "name": "Black Basalt Coastal Cliffs",
+      "time_of_day": "oceanic twilight",
+      "weather": "dense rolling sea fog and wet salty ocean spray",
+      "lighting": "Cool 5600K ambient twilight sky light balanced by heavy atmospheric diffusion, soft shadows with lifted shadow detail and subtle high-contrast water reflections",
+      "color_palette": "abyssal slate-blue, wet basalt black, rich amber-gold highlights",
+      "key_elements": [
+        "jagged hexagonal black basalt rock columns slick with ocean foam",
+        "weathered whitewashed stone lighthouse foundation perched on high cliff cliffside edge",
+        "rusted iron safety railing encrusted with salt deposits",
+        "dark damp coastal moss clinging to wet rock crevices"
+      ],
+      "style_keywords": [
+        "cinematic coastal drama",
+        "slate-grey and 2200K warm amber palette",
+        "dense rolling sea fog",
+        "35mm fine grain on anamorphic lenses",
+        "photorealistic tactile textures"
+      ],
+      "prompt_block": "Jagged black basalt cliffside coastline with distant stone lighthouse tower base, oceanic twilight pre-dusk with dense rolling sea fog, cool 5600K oceanic ambient skylight filtering through low fog layers, wet dark hexagonal basalt rock columns slick with water reflections, salt-encrusted rusted iron safety railings, heavy volumetric sea mist scattering soft directional ambient light, dramatic desolate atmospheric mood."
+    },
+    "lighthouse_lantern_room": {
+      "location_id": "lighthouse_lantern_room",
+      "name": "Lighthouse Glass Lantern Room",
+      "time_of_day": "oceanic twilight",
+      "weather": "heavy sea fog blanketing the exterior glass panes with fine mist and condensation",
+      "lighting": "Dual-source illumination balancing a glowing 2200K warm amber lantern flame against cold 5600K slate-blue exterior twilight, with heavy volumetric beam scattering",
+      "color_palette": "tarnished brass amber, cold abyssal slate-grey, deep shadowy cyan",
+      "key_elements": [
+        "massive multi-faceted glass Fresnel lens in a polished brass frame assembly",
+        "central heavy brass lamp housing with tarnished valves and fuel lines",
+        "curved floor-to-ceiling iron-framed glass window panes with dripping condensation beads",
+        "dark cast-iron riveted floor plate and brass stair railing cap"
+      ],
+      "style_keywords": [
+        "cinematic coastal drama",
+        "2200K motivated lantern glow",
+        "dense rolling sea fog reflections",
+        "35mm fine film grain",
+        "photorealistic tactile brass and glass"
+      ],
+      "prompt_block": "Interior of a historic lighthouse glass lantern room, oceanic twilight with heavy sea fog pressing against window panes, dual-source lighting mixing cold 5600K exterior skylight with a vibrant 2200K amber flame radiating from the central brass lamp, massive multi-faceted glass Fresnel lens on heavy brass mounting, damp condensation-beaded floor-to-ceiling glass panes, volumetric mist floating in warm light beams with soft halation and deep shadows."
+    }
+  },
+  "scenes": [
+    {
+      "scene_id": 1,
+      "duration_seconds": 7,
+      "story_beat": "The weary lighthouse keeper gazes across the churning waters as heavy sea fog engulfs the black basalt cliffs under a slate-grey sky with quiet melancholy.",
+      "emotion": "melancholic",
+      "location_id": "black_basalt_cliffs",
+      "character_ids": [
+        "lighthouse_keeper"
+      ],
+      "camera": {
+        "scene_id": 1,
+        "shot_type": "wide shot",
+        "camera_angle": "eye-level",
+        "camera_movement": "static",
+        "lens": "35mm cinema prime",
+        "lighting": "Motivated 5600K cold oceanic twilight ambience scattering through thick sea fog onto wet slate-grey basalt cliffs",
+        "composition": "Lighthouse keeper positioned in lower right third looking out across vast churning ocean with deep negative space on left",
+        "focus": "Sharp focus on lighthouse keeper's weathered profile and wool coat, rolling fog and ocean water softly diffused",
+        "motion_intensity": "low",
+        "motion_score": 0.3,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "wide shot, static. The weary lighthouse keeper gazes across the churning waters as heavy sea fog engulfs the black basalt cliffs under a slate-grey sky with quiet melancholy. Elias (weathered elderly maritime lighthouse keeper) wearing Heavy dark charcoal-grey oiled wool peacoat with tarnished. Setting: Black Basalt Coastal Cliffs. Lighting: Motivated 5600K cold oceanic twilight ambience scattering through thick sea fog onto wet slate-grey basalt cliffs. 35mm cinema prime, shallow depth of field, 16:9 widescreen cinematic composition, Cinematic coastal drama, slate-grey and 2200K warm amber palette, motivated lantern glow through dense rolling sea fog, 35mm fine grain on anamorphic lenses, photorealistic tactile textures.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 2,
+      "duration_seconds": 8,
+      "story_beat": "The lighthouse keeper slowly turns a tarnished valve on the brass lamp housing inside the damp glass lantern room with deliberate focus.",
+      "emotion": "mysterious",
+      "location_id": "lighthouse_lantern_room",
+      "character_ids": [
+        "lighthouse_keeper"
+      ],
+      "camera": {
+        "scene_id": 2,
+        "shot_type": "medium close-up",
+        "camera_angle": "eye-level",
+        "camera_movement": "slow push-in",
+        "lens": "85mm portrait prime",
+        "lighting": "Cold 5600K slate-blue twilight framing exterior glass panes, catching subtle metallic reflections on tarnished brass valve",
+        "composition": "Tarnished brass valve housing centered in frame, keeper's intent hands and face framed within middle third",
+        "focus": "Sharp focus on worn tactile textures of the tarnished brass valve, lantern glass reflections smoothly blurred in background",
+        "motion_intensity": "low",
+        "motion_score": 0.45,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.35,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "medium close-up, slow push-in. The lighthouse keeper slowly turns a tarnished valve on the brass lamp housing inside the damp glass lantern room with deliberate focus. Elias (weathered elderly maritime lighthouse keeper) wearing Heavy dark charcoal-grey oiled wool peacoat with tarnished. Setting: Lighthouse Glass Lantern Room. Lighting: Cold 5600K slate-blue twilight framing exterior glass panes, catching subtle metallic reflections on tarnished brass valve. 85mm portrait prime, shallow depth of field, 16:9 widescreen cinematic composition, Cinematic coastal drama, slate-grey and 2200K warm amber palette, motivated lantern glow through dense rolling sea fog, 35mm fine grain on anamorphic lenses, photorealistic tactile textures.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 3,
+      "duration_seconds": 7,
+      "story_beat": "The lighthouse keeper strikes a long match to ignite the central wick, flooding the cold glass panes with a 2200K amber glow in reverent awe.",
+      "emotion": "awe",
+      "location_id": "lighthouse_lantern_room",
+      "character_ids": [
+        "lighthouse_keeper"
+      ],
+      "camera": {
+        "scene_id": 3,
+        "shot_type": "close-up",
+        "camera_angle": "eye-level",
+        "camera_movement": "slow pull-back",
+        "lens": "85mm portrait prime",
+        "lighting": "Radiant 2200K amber flame ignition casting rich warm volumetric glow across cold 5600K slate-blue lantern room glass",
+        "composition": "Igniting wick centered, casting high-contrast golden rim light across keeper's expectant face",
+        "focus": "Sharp focus on match tip striking wick, expanding warm ambient light scattering into soft background bokeh",
+        "motion_intensity": "low",
+        "motion_score": 0.45,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.35,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "close-up, slow pull-back. The lighthouse keeper strikes a long match to ignite the central wick, flooding the cold glass panes with a 2200K amber glow in reverent awe. Elias (weathered elderly maritime lighthouse keeper) wearing Heavy dark charcoal-grey oiled wool peacoat with tarnished. Setting: Lighthouse Glass Lantern Room. Lighting: Radiant 2200K amber flame ignition casting rich warm volumetric glow across cold 5600K slate-blue lantern room glass. 85mm portrait prime, shallow depth of field, 16:9 widescreen cinematic composition, Cinematic coastal drama, slate-grey and 2200K warm amber palette, motivated lantern glow through dense rolling sea fog, 35mm fine grain on anamorphic lenses, photorealistic tactile textures.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    },
+    {
+      "scene_id": 4,
+      "duration_seconds": 8,
+      "story_beat": "The bright golden beacon beam pierces the thick rolling sea fog above the dark jagged coastline with warm enduring hope.",
+      "emotion": "hopeful",
+      "location_id": "black_basalt_cliffs",
+      "character_ids": [
+        "lighthouse_keeper"
+      ],
+      "camera": {
+        "scene_id": 4,
+        "shot_type": "extreme wide shot",
+        "camera_angle": "low angle",
+        "camera_movement": "slow pull-back",
+        "lens": "35mm cinema prime",
+        "lighting": "Powerful 2200K amber beacon light piercing volumetric moisture particles in dense 5600K sea fog above dark coast",
+        "composition": "Dark basalt cliff silhouette anchoring bottom third, golden beacon beam sweeping diagonally across deep upper negative space",
+        "focus": "Deep focus across basalt rock textures and illuminated atmospheric fog beam shaft",
+        "motion_intensity": "low",
+        "motion_score": 0.45,
+        "camera_vector": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.35,
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      "dialogue": "",
+      "voice_emotion": "",
+      "audio_cues": "",
+      "video_prompt": "extreme wide shot, slow pull-back. The bright golden beacon beam pierces the thick rolling sea fog above the dark jagged coastline with warm enduring hope. Elias (weathered elderly maritime lighthouse keeper) wearing Heavy dark charcoal-grey oiled wool peacoat with tarnished. Setting: Black Basalt Coastal Cliffs. Lighting: Powerful 2200K amber beacon light piercing volumetric moisture particles in dense 5600K sea fog above dark coast. 35mm cinema prime, shallow depth of field, 16:9 widescreen cinematic composition, Cinematic coastal drama, slate-grey and 2200K warm amber palette, motivated lantern glow through dense rolling sea fog, 35mm fine grain on anamorphic lenses, photorealistic tactile textures.",
+      "reference_image_path": "",
+      "clip_path": "",
+      "qc_passed": null,
+      "qc_score": null,
+      "qc_issues": [],
+      "regeneration_count": 0
+    }
+  ],
+  "audio_plan": null,
+  "project_dir": "",
+  "references_dir": "",
+  "storyboards_dir": "",
+  "clips_dir": "",
+  "audio_dir": "",
+  "output_dir": "",
+  "final_reel_path": "",
+  "agents": {
+    "director": true,
+    "story_breakdown": true,
+    "character_bible": true,
+    "environment_bible": true,
+    "reference_images": false,
+    "cinematography": true,
+    "prompt_builder": true,
+    "video_generation": false,
+    "qc": false,
+    "audio": false,
+    "editor": false
+  }
+}

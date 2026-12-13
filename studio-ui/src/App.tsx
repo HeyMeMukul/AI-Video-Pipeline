@@ -5,6 +5,7 @@ import { TopBar } from './components/layout/TopBar';
 import { LeftRail } from './components/layout/LeftRail';
 import { EventLogConsole } from './components/layout/EventLogConsole';
 import { CommandPalette } from './components/layout/CommandPalette';
+import { ApiKeysModal } from './components/layout/ApiKeysModal';
 
 // Views
 import { PitchRoom } from './components/views/PitchRoom';
@@ -114,6 +115,9 @@ export const App: React.FC = () => {
 
       {/* Global Command Palette (Cmd/Ctrl + K) */}
       <CommandPalette />
+
+      {/* Provider API Keys Modal */}
+      <ApiKeysModal />
     </div>
   );
 };

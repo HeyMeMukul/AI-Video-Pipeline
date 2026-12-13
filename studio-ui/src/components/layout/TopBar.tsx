@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useStudioStore, useDerivedStudioState } from '../../store/useStudioStore';
 import { AGENT_PERSONAS } from '../../mock/personas';
 import { AgentId } from '../../types/events';
-import { Film, Plus, ChevronDown, FolderOpen, Check, Activity } from 'lucide-react';
+import { Film, Plus, ChevronDown, FolderOpen, Check, Activity, KeyRound } from 'lucide-react';
 import { cn } from '../ui/cn';
 
 const ORDERED_AGENTS: AgentId[] = [
@@ -20,6 +20,8 @@ export const TopBar: React.FC = () => {
   const activeProjectName = useStudioStore((s) => s.activeProjectName);
   const loadProject = useStudioStore((s) => s.loadProject);
   const systemStatus = useStudioStore((s) => s.systemStatus);
+  const demoMode = useStudioStore((s) => s.demoMode);
+  const setApiKeysModalOpen = useStudioStore((s) => s.setApiKeysModalOpen);
   const { agentStatuses } = useDerivedStudioState();
 
   const [libOpen, setLibOpen] = useState(false);
@@ -170,22 +172,41 @@ export const TopBar: React.FC = () => {
         </div>
       )}
 
-      {/* Right: engine status + new pitch */}
-      <div className="flex items-center gap-3 shrink-0">
-        {showPipeline && (
+      {/* Right: engine status + API keys + new pitch */}
+      <div className="flex items-center gap-2.5 shrink-0">
+        {demoMode ? (
           <div
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-medium border hidden lg:flex max-w-[220px]',
-              isConnected
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-            )}
-            title={statusTip}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-medium border bg-cinema-gold/10 border-cinema-gold/30 text-cinema-gold hidden lg:flex"
+            title="Static showcase preview — run python3 scripts/agy.py serve locally for live AI generation"
           >
             <Activity className="w-3 h-3 shrink-0" />
-            <span>{isConnected ? 'LIVE' : 'LINKING'}</span>
+            <span>SHOWCASE</span>
           </div>
+        ) : (
+          showPipeline && (
+            <div
+              className={cn(
+                'flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-medium border hidden lg:flex max-w-[220px]',
+                isConnected
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+              )}
+              title={statusTip}
+            >
+              <Activity className="w-3 h-3 shrink-0" />
+              <span>{isConnected ? 'LIVE' : 'LINKING'}</span>
+            </div>
+          )
         )}
+
+        <button
+          onClick={() => setApiKeysModalOpen(true)}
+          className="btn-ghost px-3 py-1.5 text-sm"
+          title="Configure video & LLM API keys (.env)"
+        >
+          <KeyRound className="w-3.5 h-3.5 text-cinema-gold" />
+          <span className="hidden sm:inline">API Keys</span>
+        </button>
 
         <button onClick={() => setActiveView('pitch')} className="btn-gold px-3 py-1.5 text-sm">
           <Plus className="w-3.5 h-3.5" />

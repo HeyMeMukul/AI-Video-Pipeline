@@ -44,6 +44,124 @@ app.add_middleware(
 
 PROJECTS_DIR = ROOT_DIR / "projects"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+ENV_FILE = ROOT_DIR / ".env"
+
+MANAGED_ENV_KEYS = [
+    {
+        "env_var": "KLING_API_KEY_1",
+        "label": "Kling AI (Account 1)",
+        "category": "video",
+        "note": "Working today — paid video generation with auto-failover",
+        "placeholder": "Enter Kling AI API key…",
+    },
+    {
+        "env_var": "KLING_API_KEY_2",
+        "label": "Kling AI (Account 2)",
+        "category": "video",
+        "note": "Optional second account for automatic 429 failover",
+        "placeholder": "Enter backup Kling AI key…",
+    },
+    {
+        "env_var": "KREA_API_KEY",
+        "label": "Krea AI",
+        "category": "video",
+        "note": "Working today — universal video API (API balance separate from web compute)",
+        "placeholder": "Enter Krea API token…",
+    },
+    {
+        "env_var": "GOOGLE_API_KEY",
+        "label": "Google Gemini & Omni",
+        "category": "video",
+        "note": "Powers LLM stages; Gemini Omni video requires an upgraded tier (free quota is 0)",
+        "placeholder": "AIza…",
+    },
+    {
+        "env_var": "FAL_KEY",
+        "label": "fal.ai",
+        "category": "video",
+        "note": "Pay-per-clip LTX-Video / Wan 2.1 (~$0.01–$0.02/clip)",
+        "placeholder": "Enter fal.ai key…",
+    },
+    {
+        "env_var": "REPLICATE_API_TOKEN",
+        "label": "Replicate",
+        "category": "video",
+        "note": "Pay-per-clip LTX-Video / SVD (~$0.01/clip)",
+        "placeholder": "r8_…",
+    },
+    {
+        "env_var": "OMNIROUTE_API_KEY",
+        "label": "OmniRoute",
+        "category": "llm",
+        "note": "Unified multi-provider LLM router",
+        "placeholder": "Enter OmniRoute key…",
+    },
+    {
+        "env_var": "OPENROUTER_API_KEY",
+        "label": "OpenRouter",
+        "category": "llm",
+        "note": "Free and paid LLM models via OpenRouter",
+        "placeholder": "sk-or-…",
+    },
+    {
+        "env_var": "QWEN_CLOUD_API_KEY",
+        "label": "Qwen Cloud / DashScope",
+        "category": "llm",
+        "note": "Specialist prompts & environment bibles",
+        "placeholder": "sk-…",
+    },
+    {
+        "env_var": "HF_TOKEN",
+        "label": "HuggingFace",
+        "category": "llm",
+        "note": "Higher rate limits on HuggingFace inference",
+        "placeholder": "hf_…",
+    },
+]
+ALLOWED_ENV_VARS = {item["env_var"] for item in MANAGED_ENV_KEYS}
+
+
+def _read_env_map(env_path: Path) -> Dict[str, str]:
+    values: Dict[str, str] = {}
+    if env_path.exists():
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip("\"'")
+            if k:
+                values[k] = v
+    return values
+
+
+def _mask_secret(value: str) -> str:
+    val = value.strip()
+    if not val:
+        return ""
+    if len(val) <= 8:
+        return "••••"
+    return f"{val[:4]}••••{val[-4:]}"
+
+
+def _write_env_updates(env_path: Path, updates: Dict[str, str]) -> None:
+    lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
+    remaining = dict(updates)
+    new_lines: List[str] = []
+    for raw_line in lines:
+        stripped = raw_line.strip()
+        if stripped and not stripped.startswith("#") and "=" in stripped:
+            k, _ = stripped.split("=", 1)
+            k = k.strip()
+            if k in remaining:
+                val = remaining.pop(k)
+                new_lines.append(f"{k}={val}")
+                continue
+        new_lines.append(raw_line)
+    for k, val in remaining.items():
+        new_lines.append(f"{k}={val}")
+    env_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
 
 # WebSocket connection manager
 class ConnectionManager:
@@ -85,6 +203,10 @@ class CreateProjectRequest(BaseModel):
 class RunStageRequest(BaseModel):
     project_name: str
     stage: str
+
+
+class UpdateKeysRequest(BaseModel):
+    keys: Dict[str, Optional[str]]
 
 
 # ─────────────────────────────────────────────────────────────
@@ -221,6 +343,53 @@ def system_status():
         "ffmpeg": "Hardware accelerated libavformat/libass ready",
         "audio_tts": "Edge-TTS 7.3.1 Active",
     }
+
+
+@app.get("/api/system/keys")
+def get_system_keys():
+    """Return configured status and masked previews for supported API keys (never raw secrets)."""
+    env_map = _read_env_map(ENV_FILE)
+    items = []
+    for meta in MANAGED_ENV_KEYS:
+        var = meta["env_var"]
+        val = env_map.get(var) or os.getenv(var, "")
+        if val.startswith("your_"):
+            val = ""
+        items.append({
+            **meta,
+            "configured": bool(val.strip()),
+            "masked": _mask_secret(val) if val.strip() else "",
+        })
+    return {"keys": items}
+
+
+@app.post("/api/system/keys")
+def update_system_keys(req: UpdateKeysRequest):
+    """Save or clear allowed API keys in .env and refresh process environment."""
+    cleaned: Dict[str, str] = {}
+    for key, raw_val in req.keys.items():
+        if key not in ALLOWED_ENV_VARS:
+            raise HTTPException(status_code=400, detail=f"Unsupported environment key: '{key}'")
+        if raw_val is None:
+            continue
+        val = str(raw_val).replace("\r", "").replace("\n", "").strip()
+        cleaned[key] = val
+
+    if cleaned:
+        _write_env_updates(ENV_FILE, cleaned)
+        for k, v in cleaned.items():
+            if v:
+                os.environ[k] = v
+            else:
+                os.environ.pop(k, None)
+        try:
+            import core.llm as _llm
+            _llm._router = None
+            _llm._default_client = None
+        except Exception:
+            pass
+
+    return get_system_keys()
 
 
 @app.api_route("/api/media/{project_name}/{folder}/{filename}", methods=["GET", "HEAD"])

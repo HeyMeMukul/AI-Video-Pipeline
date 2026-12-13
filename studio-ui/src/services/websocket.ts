@@ -39,6 +39,9 @@ export function useWebSocketHub() {
     let isMounted = true;
 
     function connect() {
+      if (useStudioStore.getState().demoMode || window.location.hostname.endsWith('github.io')) {
+        return;
+      }
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const host = window.location.host;
       const wsUrl = `${protocol}//${host}/ws`;
@@ -192,9 +195,9 @@ export function useWebSocketHub() {
       };
 
       ws.onclose = () => {
-        console.log('[CineStorm Live WS] Closed. Reconnecting in 2s…');
         useStudioStore.setState({ isConnected: false });
-        if (isMounted) {
+        if (isMounted && !useStudioStore.getState().demoMode) {
+          console.log('[CineStorm Live WS] Closed. Reconnecting in 2s…');
           reconnectTimeoutRef.current = setTimeout(connect, 2000);
         }
       };
